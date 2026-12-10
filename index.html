@@ -66,6 +66,18 @@ main.wide{max-width:1240px}.ft{text-align:center;color:var(--mu);font-size:12px;
 #cm{position:fixed;inset:0;background:#0b254588;z-index:30;display:grid;place-items:center;padding:16px;animation:up .2s}.mb{background:var(--card);border-radius:20px;padding:22px;width:min(440px,100%);box-shadow:0 20px 60px #0006;max-height:90vh;overflow:auto}.mb input,.mb select{width:100%}.mb code{background:var(--soft);padding:3px 8px;border-radius:8px;font-size:16px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--pr2);color:#fff;padding:11px 18px;border-radius:14px;z-index:40;box-shadow:0 8px 30px #0005;animation:up .25s}.toast.bad{background:var(--ko)}
 @media(max-width:760px){.tv{display:block}.side{position:fixed;top:auto;inset:auto 0 0 0;z-index:6;flex-direction:row;border-radius:0;border-width:1px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px}.side button{flex:1;flex-direction:column;gap:0;padding:6px 2px;font-size:10px;min-height:0;position:relative}.side button b{flex:none}.side em{position:absolute;top:0;right:8px}main.wide{padding-bottom:96px}}
+.i{display:inline-block;vertical-align:-.2em;flex:none}
+.s-lecons{--sc:#1B4B8F}.s-exercices{--sc:#0E8A8A}.s-devoirs{--sc:#5B4FC4}.s-autres{--sc:#5B7083}.s-fav{--sc:#D9822B}
+.tile{border-top:3px solid var(--sc,var(--bd))}.tile .ti{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--sc) 14%,#fff);color:var(--sc);font-size:inherit}
+.tile.on{background:var(--sc);border-color:var(--sc)}.tile.on .ti{background:#ffffff2b;color:#fff}
+.fc{border-inline-start:4px solid var(--sc,var(--bd))}.fc .pdf{background:color-mix(in srgb,var(--sc) 14%,#fff);color:var(--sc)}
+.ill{width:100%;max-width:300px;height:auto}.hero svg.ill{margin-top:4px;opacity:.95}
+.empty svg.ill{width:130px;color:var(--mu);margin-bottom:6px}
+.kpi span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--pr2);font-size:inherit}
+.side button span{display:grid;place-items:center}
+.cont{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--sh)}.cont .t{flex:1;min-width:0}.cont b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cont small{display:block;opacity:.8}.cont button{background:#fff;color:var(--pr2);border:0}
+.status .ic svg{width:56px;height:56px;color:var(--pr)}
+.up{display:grid;gap:10px;margin:12px 0}.up input{width:100%}.up .mu{display:block;margin-top:2px}
 @media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:26px}.hero h1{font-size:24px}.panel{padding:24px 20px}main{padding:12px}button,input,select{min-height:42px}}
 @media print{body{display:none}}
 </style>
@@ -83,7 +95,7 @@ const S=[['lecons','Leçons'],['exercices','Exercices'],['devoirs','Devoirs & Ex
 const ST={pending:['En attente','حسابك قيد المراجعة من طرف الأستاذ.'],approved:['Approuvé',''],rejected:['Refusé','تم رفض طلبك.'],suspended:['Suspendu','حسابك موقوف مؤقتاً.']};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opts=(a,v)=>a.map(x=>{const k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return `<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`}).join('');
-let sx=[],xo=[],cl=null,lvs=[],lang=(()=>{try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return'fr'}})(),codes=[],LV=[],pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='st',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
+let act=[],afl='',files0=[],sx=[],xo=[],cl=null,lvs=[],lang=(()=>{try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return'fr'}})(),codes=[],LV=[],pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='st',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
 const em=m=>m.toLowerCase()+'@maths4all.app',isT=()=>P&&P.role==='teacher';
 async function init(){
  if(SB_URL.startsWith('COLLER')){$('#app').innerHTML='<div class="card err">Configurez SB_URL et SB_KEY dans index.html.</div>';return}
@@ -92,25 +104,27 @@ async function load(){
  const{data:{user}}=await sb.auth.getUser();if(!user){P=null;return}
  P=(await sb.from('profiles').select('*').eq('id',user.id).single()).data;if(!P)return;
  if(isT()&&!window._m){mode='teacher';window._m=1}
- if(isT()){await loadLv();codes=(await sb.from('level_codes').select('*')).data||[];sx=(await sb.from('student_levels').select('*')).data||[];studs=(await sb.from('profiles').select('*').eq('role','student').order('created_at')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[]}
+ if(!isT()&&(await sb.rpc('session_ok')).data===false){await kick();return}
+ if(isT()){await loadLv();act=await all('activity',true);codes=(await sb.from('level_codes').select('*')).data||[];sx=(await sb.from('student_levels').select('*')).data||[];studs=(await sb.from('profiles').select('*').eq('role','student').order('created_at')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[]}
  else if(P.status==='approved'){sx=(await sb.from('student_levels').select('*')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[];uf={};((await sb.from('user_files').select('*')).data||[]).forEach(r=>uf[r.file_id]=r)}}
 async function go(){await load();render()}
 function render(){
  if(pdf)return;
  $('#nav').innerHTML=(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
- $('#who').textContent=P?(isT()?'Professeur':(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
+ $('#who').textContent=P?(isT()?(lang=='ar'?'الأستاذ':'Professeur'):(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
  $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang()}
+async function kick(){await sb.auth.signOut();if(pdf){pdf.remove();pdf=null}P=null;files=[];msg='Session ouverte sur un autre appareil. Reconnectez-vous.';await loadLv()}
 async function out(){await sb.auth.signOut();P=null;files=[];await loadLv();render()}
 /* AUTH */
 function tp(id){const e=$('#'+id);e.type=e.type=='password'?'text':'password'}
 function authView(){
- const hero=`<div class="hero"><div class="logo" style="font-size:22px"><i style="background:#ffffff26">∑</i>Maths4all</div><h1>Les mathématiques, simplement organisées.</h1><p>Leçons, exercices, devoirs et examens de votre professeur, classés par niveau dans un seul espace.</p><ul><li><i>📘</i>Ressources classées par niveau</li><li><i>🔒</i>Consultation sécurisée en ligne</li><li><i>⭐</i>Favoris et reprise de lecture</li></ul><div class="by"><b>AIT SI Abdellah</b><span>Professeur de mathématiques au cycle secondaire qualifiant</span></div></div>`;
+ const hero=`<div class="hero"><div class="logo" style="font-size:22px"><i style="background:#ffffff26">∑</i>Maths4all</div><h1>Les mathématiques, simplement organisées.</h1><p>Leçons, exercices, devoirs et examens de votre professeur, classés par niveau dans un seul espace.</p><ul><li><i>${ic('book',16)}</i>Ressources classées par niveau</li><li><i>${ic('lock',16)}</i>Consultation sécurisée en ligne</li><li><i>${ic('star',16)}</i>Favoris et reprise de lecture</li></ul>${ILL.hero}<div class="by"><b>AIT SI Abdellah</b><span>Professeur de mathématiques au cycle secondaire qualifiant</span></div></div>`;
  const seg=`<div class="seg"><button class="${reg?'':'on'}" onclick="reg=false;msg='';render()">Connexion</button><button class="${reg?'on':''}" onclick="reg=true;msg='';render()">Inscription</button></div>`;
  const pw=(id,ph)=>`<div class="pw"><input id="${id}" type="password" autocomplete="${id=='lp'?'current-password':'new-password'}"><button type="button" onclick="tp('${id}')" aria-label="afficher">👁</button></div>`;
  const form=reg?`${seg}<p class="ar">طلب التسجيل يخضع لموافقة الأستاذ</p><label>Code Massar</label><input id="rm" autocomplete="username" placeholder="R123456789" maxlength="10" autocapitalize="characters"><label>Nom et prénom (en français)</label><input id="rn" autocomplete="name"><label>Mot de passe (6 min)</label>${pw('rp')}<label>Confirmer</label>${pw('rp2')}<label>Niveau (ignoré si code d'invitation)</label><select id="rl">${opts(PUB())}</select><label>Code d'invitation (facultatif)</label><input id="ri"><p class="err">${esc(msg)}</p><button class="p" onclick="register()">Envoyer la demande</button>`
  :`${seg}<p class="ar">تسجيل الدخول برمز مسار</p><label>Code Massar</label><input id="lm" autocomplete="username" placeholder="R123456789" maxlength="15" autocapitalize="characters" onkeydown="if(event.key=='Enter')$('#lp').focus()"><label>Mot de passe</label>${pw('lp')}<p class="err">${esc(msg)}</p><button class="p" onclick="login()">Se connecter</button>`;
  return `<div class="auth">${hero}<div class="panel">${form}</div></div>`}
-async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#lm').value.trim()),password:$('#lp').value});if(error){msg=error.message.includes('Invalid login')?'Identifiants incorrects. / بيانات غير صحيحة.':'Erreur : '+error.message;return render()}msg='';await go();if(!P){msg='Profil introuvable (voir script de réparation SQL). / لا يوجد ملف شخصي لهذا الحساب.';await sb.auth.signOut();render()}}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#lm').value.trim()),password:$('#lp').value});if(error){msg=error.message.includes('Invalid login')?'Identifiants incorrects. / بيانات غير صحيحة.':'Erreur : '+error.message;return render()}msg='';await sb.rpc('claim_session');await go();if(!P){msg='Profil introuvable (voir script de réparation SQL). / لا يوجد ملف شخصي لهذا الحساب.';await sb.auth.signOut();render()}}
 async function register(){
  const m=$('#rm').value.trim().toUpperCase(),p=$('#rp').value,n=$('#rn').value.trim().replace(/\s+/g,' ');
  if(!/^[A-Z][0-9]{9}$/.test(m)){msg='Code Massar invalide (ex. R123456789). / رمز مسار غير صحيح.';return render()}
@@ -118,25 +132,25 @@ async function register(){
  if(p.length<6||p!==$('#rp2').value){msg='Mots de passe différents ou trop courts.';return render()}
  const{error}=await sb.auth.signUp({email:em(m),password:p,options:{data:{massar:m,full_name:n,level:$('#rl').value,invite:$('#ri').value.trim()}}});
  if(error){msg=error.message.includes('registered')?'Ce code existe déjà.':$('#ri').value.trim()?'Code d\'invitation invalide.':'Erreur : '+error.message;return render()}
- await go()}
+ await sb.rpc('claim_session');await go()}
 /* STUDENT */
 function studentView(){
  if(!P)return'';
- if(P.status!=='approved'){const t=ST[P.status];return `<div class="card status"><div class="ic">${P.status=='pending'?'⏳':'⛔'}</div><h2>Statut du compte : ${t[0]}</h2><p class="ar">${t[1]}</p>${P.note?`<p>Motif : ${esc(P.note)}</p>`:''}<button class="p" onclick="go()">Actualiser</button></div>`}
+ if(P.status!=='approved'){const t=ST[P.status];return `<div class="card status"><div class="ic">${ic(P.status=='pending'?'clock':'ban',56)}</div><h2>Statut du compte : ${t[0]}</h2><p class="ar">${t[1]}</p>${P.note?`<p>Motif : ${esc(P.note)}</p>`:''}<button class="p" onclick="go()">Actualiser</button></div>`}
  lvs=isT()?L:[P.level].concat(sx.map(x=>x.level));const lv=isT()?(pl||P.level):(lvs.includes(cl)?cl:P.level),mineF=files.filter(f=>f.status==='pub'&&f.level===lv);
  const cnt=k=>k=='fav'?mineF.filter(f=>uf[f.id]?.fav).length:mineF.filter(f=>f.section===k).length;
  const list=(sec=='fav'?mineF.filter(f=>uf[f.id]?.fav):mineF.filter(f=>f.section===sec)).filter(f=>(!fsem||f.sem===fsem)&&(!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(!!b.pin-!!a.pin)||new Date(b.created_at)-new Date(a.created_at));
  const nw=f=>Date.now()-new Date(f.created_at)<7*864e5&&!uf[f.id]?.seen;
- const TI={lecons:'📘',exercices:'✏️',devoirs:'📝',autres:'📎',fav:'⭐'},nm=(P.full_name||P.massar).split(' ')[0];
- return banner(mineF)+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
- <div class="tiles">${S.concat([['fav','Favoris']]).map(x=>`<button class="tile ${x[0]==sec?'on':''}" onclick="sec='${x[0]}';render()"><span class="ti">${TI[x[0]]}</span><span>${x[1]}</span><small>${cnt(x[0])}</small></button>`).join('')}</div>
+ const TI={lecons:'book',exercices:'pencil',devoirs:'filetext',autres:'paperclip',fav:'star'},nm=(P.full_name||P.massar).split(' ')[0];
+ return banner(mineF)+cont()+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
+ <div class="tiles">${S.concat([['fav','Favoris']]).map(x=>`<button class="tile s-${x[0]} ${x[0]==sec?'on':''}" onclick="sec='${x[0]}';render()"><span class="ti">${ic(TI[x[0]],20)}</span><span>${x[1]}</span><small>${cnt(x[0])}</small></button>`).join('')}</div>
  <div class="tool"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div>
- <div class="grid">${list.map(f=>`<div class="fc"><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button></div></div>`).join('')}</div>${list.length?'':'<div class="empty"><i>📂</i>Aucun fichier.</div>'}`}
-async function setUf(id,o){uf[id]={...(uf[id]||{}),...o};await sb.from('user_files').upsert({user_id:P.id,file_id:id,...uf[id]})}
+ <div class="grid">${list.map(f=>`<div class="fc s-${f.section}"><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button></div></div>`).join('')}</div>${list.length?'':'<div class="empty">'+ILL.empty+'Aucun fichier.</div>'}`}
+async function setUf(id,o,t){uf[id]={...(uf[id]||{}),...o};if(t)uf[id].updated_at=new Date().toISOString();await sb.from('user_files').upsert({user_id:P.id,file_id:id,...uf[id]})}
 async function fav(id){await setUf(id,{fav:!uf[id]?.fav});render()}
 async function openPdf(id){
  const f=files.find(x=>x.id===id);
- if(!uf[id]?.seen){setUf(id,{seen:true});sb.rpc('inc_views',{fid:id})}
+ if(!uf[id]?.seen)sb.rpc('inc_views',{fid:id});setUf(id,{seen:true},true);if(!isT())sb.rpc('log_open',{fid:id});
  pdf=document.createElement('div');pdf.id='pv';
  pdf.innerHTML=`<div class="bar"><button id="cl">✕</button><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.title)}</b><button id="zo">−</button><button id="zi">+</button><input id="gp" type="number" min="1" style="width:70px" placeholder="Page"><button id="go">Aller</button></div><div id="pg">Chargement…</div><div id="wm"></div>`;
  document.body.appendChild(pdf);wmSet();applyLang(pdf);pdf.oncontextmenu=e=>e.preventDefault();$('#cl').onclick=()=>{pdf.remove();pdf=null;render()};let z=1;$('#zi').onclick=()=>{z=Math.min(2.5,z+.25);$('#pg').style.setProperty('--z',z)};$('#zo').onclick=()=>{z=Math.max(.5,z-.25);$('#pg').style.setProperty('--z',z)};
@@ -146,61 +160,64 @@ async function openPdf(id){
   const d=await pdfjsLib.getDocument({data:await data.arrayBuffer()}).promise,box=$('#pg');box.textContent='';const last=uf[id]?.last_page||1;
   for(let i=1;i<=d.numPages;i++){const p=await d.getPage(i),v=p.getViewport({scale:1.4}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.dataset.p=i;box.appendChild(c);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(i==last)c.scrollIntoView()}
   $('#go').onclick=()=>{const c=box.querySelector(`canvas[data-p="${$('#gp').value}"]`);c&&c.scrollIntoView()};
-  box.onscroll=()=>{const r=box.getBoundingClientRect();for(const c of box.children){if(c.getBoundingClientRect().bottom>r.top+r.height/3){clearTimeout(tmr);const n=+c.dataset.p;tmr=setTimeout(()=>setUf(id,{last_page:n}),1500);break}}}
+  box.onscroll=()=>{const r=box.getBoundingClientRect();for(const c of box.children){if(c.getBoundingClientRect().bottom>r.top+r.height/3){clearTimeout(tmr);const n=+c.dataset.p;tmr=setTimeout(()=>setUf(id,{last_page:n},true),1500);break}}}
  }catch(e){$('#pg').textContent='Impossible d\'afficher ce fichier.'}}
 /* TEACHER */
 let tsq='',tlv='',tst='',rsq='',rlv='',rsc='',rss='',askFn=null;
-function ask(t,ok,fn){askFn=fn;const d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><p>${t}</p><div class="row" style="justify-content:flex-end">${fn?'<button onclick="askClose()">Annuler</button>':''}<button class="p" onclick="askClose(true)">${ok}</button></div></div>`;document.body.appendChild(d)}
+function ask(t,ok,fn){askFn=fn;const d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><p>${t}</p><div class="row" style="justify-content:flex-end">${fn?'<button onclick="askClose()">Annuler</button>':''}<button class="p" onclick="askClose(true)">${ok}</button></div></div>`;mod(d)}
 function ask2(t,ok,fn){ask(t,'Continuer',()=>ask('Dernière confirmation : cette action est irréversible.',ok,fn))}
 function askClose(y){const f=askFn;askFn=null;const m=$('#cm');if(m)m.remove();if(y&&f)f()}
-function toast(t,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function toast(t,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=lang=='ar'?(tl(t)||t):t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 async function loadLv(){const r=await sb.from('levels').select('*').order('position');if(r.data&&r.data.length){LV=r.data;L=LV.map(x=>x.name)}}
 const PUB=()=>LV.length?LV.filter(x=>!x.is_private).map(x=>x.name):L;
 const nm=id=>{const s=studs.find(x=>x.id===id);return s&&s.full_name?' · '+esc(s.full_name):''};
 function teacherView(){
  const pend=studs.filter(s=>s.status==='pending').length;
- const T=[['st','📊','Tableau de bord'],['req','📥','Demandes'],['res','📚','Ressources'],['acc','👥','Élèves'],['lv','🏷️','Niveaux']];
- return `<div class="tv"><nav class="side">${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span><b>${t[2]}</b>${t[0]=='req'&&pend?`<em>${pend}</em>`:''}</button>`).join('')}</nav><section class="tc">${{st:stV,req:reqV,res:resV,acc:accV,lv:lvV}[tab]()}</section></div>`}
+ const T=[['st','layout','Tableau de bord'],['req','inbox','Demandes'],['res','book','Ressources'],['acc','users','Élèves'],['act','activity','Activité'],['lv','tag','Niveaux']];
+ return `<div class="tv"><nav class="side">${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';render()"><span>${ic(t[1],20)}</span><b>${t[2]}</b>${t[0]=='req'&&pend?`<em>${pend}</em>`:''}</button>`).join('')}</nav><section class="tc">${{st:stV,req:reqV,res:resV,acc:accV,act:actV,lv:lvV}[tab]()}</section></div>`}
 async function upd(ids,o){const r=await sb.from('profiles').update(o).in('id',ids);toast(r.error?r.error.message:'Enregistré',!!r.error);await go()}
 /* Dashboard */
 function stV(){
  const ap=studs.filter(s=>s.status==='approved'),pend=studs.filter(s=>s.status==='pending').length,pub=files.filter(f=>f.status==='pub').length,views=files.reduce((a,f)=>a+(f.views||0),0);
- const K=(i,v,l)=>`<div class="kpi"><span>${i}</span><b>${v}</b><small>${l}</small></div>`;
+ const K=(i,v,l)=>`<div class="kpi"><span>${ic(i,20)}</span><b>${v}</b><small>${l}</small></div>`;
  const top=[...files].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5),mx=Math.max(1,...top.map(f=>f.views||0));
- return `<h2 class="ph">Tableau de bord</h2><div class="kpis">${K('👥',ap.length,'Élèves actifs')}${K('📥',pend,'Demandes en attente')}${K('📚',pub,'Fichiers publiés')}${K('👁',views,'Vues totales')}</div>
+ return `<h2 class="ph">Tableau de bord<span style="flex:1"></span><button onclick="backup()">${ic('download',16)} Sauvegarde</button></h2><div class="kpis">${K('users',ap.length,'Élèves actifs')}${K('inbox',pend,'Demandes en attente')}${K('book',pub,'Fichiers publiés')}${K('eye',views,'Vues totales')}</div>
  <div class="card w"><h3 style="margin-top:0">Par niveau</h3><table><tr><th>Niveau</th><th>Élèves</th><th>Fichiers publiés</th></tr>${L.map(l=>`<tr><td>${esc(l)}</td><td>${ap.filter(s=>s.level===l).length}</td><td>${files.filter(f=>f.level===l&&f.status==='pub').length}</td></tr>`).join('')}</table></div>
- <div class="card"><h3 style="margin-top:0">Fichiers les plus consultés</h3>${top.map(f=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>${esc(f.title)}</span><b>${f.views||0}</b></div><div class="bar2"><i style="width:${(f.views||0)/mx*100}%"></i></div></div>`).join('')||'<div class="empty"><i>📈</i>Aucune donnée pour le moment.</div>'}</div>`}
+ <div class="card"><h3 style="margin-top:0">Fichiers les plus consultés</h3>${top.map(f=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>${esc(f.title)}</span><b>${f.views||0}</b></div><div class="bar2"><i style="width:${(f.views||0)/mx*100}%"></i></div></div>`).join('')||'<div class="empty">'+ILL.empty+'Aucune donnée pour le moment.</div>'}</div>`}
 /* Requests */
 function selAll(c){sel.clear();if(c)studs.filter(s=>s.status==='pending').forEach(s=>sel.add(s.id));render()}
 function reqV(){const p=studs.filter(s=>s.status==='pending').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
- return `<h2 class="ph">Demandes d'inscription <span class="b">${p.length}</span></h2><div class="card w">${p.length?`<div class="row" style="margin-bottom:10px"><button class="g" onclick="bulk('approved')">✓ Approuver la sélection</button><button class="d" onclick="bulk('rejected')">✕ Refuser la sélection</button></div><table><tr><th><input type="checkbox" onchange="selAll(this.checked)"></th><th>Massar</th><th>Nom</th><th>Niveau</th><th>Date</th><th>Motif (refus)</th><th></th></tr>${p.map(s=>`<tr><td><input type="checkbox" ${sel.has(s.id)?'checked':''} onchange="this.checked?sel.add('${s.id}'):sel.delete('${s.id}')"></td><td>${esc(s.massar)}</td><td>${esc(s.full_name||'—')}</td><td><select onchange="upd(['${s.id}'],{level:this.value})">${opts(L,s.level)}</select></td><td>${new Date(s.created_at).toLocaleDateString('fr')}</td><td><input id="n_${s.id}" placeholder="Facultatif"></td><td style="white-space:nowrap"><button class="g" onclick="one('${s.id}','approved')">✓</button> <button class="d" onclick="one('${s.id}','rejected')">✕</button></td></tr>`).join('')}</table>`:'<div class="empty"><i>✅</i>Aucune demande en attente.</div>'}</div>`}
+ return `<h2 class="ph">Demandes d'inscription <span class="b">${p.length}</span></h2><div class="card w">${p.length?`<div class="row" style="margin-bottom:10px"><button class="g" onclick="bulk('approved')">✓ Approuver la sélection</button><button class="d" onclick="bulk('rejected')">✕ Refuser la sélection</button></div><table><tr><th><input type="checkbox" onchange="selAll(this.checked)"></th><th>Massar</th><th>Nom</th><th>Niveau</th><th>Date</th><th>Motif (refus)</th><th></th></tr>${p.map(s=>`<tr><td><input type="checkbox" ${sel.has(s.id)?'checked':''} onchange="this.checked?sel.add('${s.id}'):sel.delete('${s.id}')"></td><td>${esc(s.massar)}</td><td>${esc(s.full_name||'—')}</td><td><select onchange="upd(['${s.id}'],{level:this.value})">${opts(L,s.level)}</select></td><td>${new Date(s.created_at).toLocaleDateString('fr')}</td><td><input id="n_${s.id}" placeholder="Facultatif"></td><td style="white-space:nowrap"><button class="g" onclick="one('${s.id}','approved')">✓</button> <button class="d" onclick="one('${s.id}','rejected')">✕</button></td></tr>`).join('')}</table>`:'<div class="empty">'+ILL.empty+'Aucune demande en attente.</div>'}</div>`}
 async function setSt(id,st){return sb.from('profiles').update({status:st,note:st=='rejected'?($('#n_'+id)?.value||''):''}).eq('id',id)}
 async function one(id,st){const r=await setSt(id,st);toast(r.error?r.error.message:(st=='approved'?'Élève approuvé':'Demande refusée'),!!r.error);sel.delete(id);go()}
 async function bulk(st){if(!sel.size)return toast('Aucune sélection',1);const n=sel.size;for(const id of [...sel])await setSt(id,st);sel.clear();toast(n+' demande(s) traitée(s)');go()}
 /* Resources */
 function resV(){
- if(draft)return `<h2 class="ph">Confirmer la publication</h2><div class="card"><p><b>${esc(draft.title)}</b></p><p class="mu">${esc(draft.level)} · ${S.find(x=>x[0]==draft.section)[1]} · ${esc(draft.sem)} · ${draft.status=='pub'?'Publié':'Brouillon'}${draft.pin?' · 📌':''}</p><p class="mu">Fichier : ${esc(file0.name)} (${(file0.size/1048576).toFixed(1)} Mo)</p><div class="row"><button class="p" onclick="publish()">Confirmer</button><button onclick="draft=null;render()">Annuler</button></div></div>`;
+ if(draft)return `<h2 class="ph">Confirmer la publication</h2><div class="card"><p class="mu">${esc(draft.level)} · ${S.find(x=>x[0]==draft.section)[1]} · ${esc(draft.sem)} · ${draft.status=='pub'?'Publié':'Brouillon'}${draft.pin?' · 📌':''}</p><div class="up">${files0.map((f,i)=>`<div><input id="ct_${i}" value="${esc(draft.titles[i])}"><span class="mu">${esc(f.name)} (${(f.size/1048576).toFixed(1)} Mo)</span></div>`).join('')}</div><div class="row"><button class="p" onclick="publish()">Confirmer (${files0.length})</button><button onclick="draft=null;files0=[];render()">Annuler</button></div></div>`;
  const f=files.filter(x=>(!rlv||x.level===rlv)&&(!rsc||x.section===rsc)&&(!rss||x.status===rss)&&(!rsq||x.title.toLowerCase().includes(rsq.toLowerCase())));
- return `<h2 class="ph">Ressources</h2><div class="card"><h3 style="margin-top:0">Ajouter un PDF</h3><div class="row"><input type="file" id="ff" accept="application/pdf"><input id="ft" placeholder="Titre" style="flex:1"></div><div class="row" style="margin-top:8px"><select id="fl">${opts(L)}</select><select id="fs">${opts(S)}</select><select id="fm">${opts(['Semestre 1','Semestre 2'])}</select><select id="fu">${opts([['pub','Publié'],['draft','Brouillon']])}</select></div><div class="row" style="margin-top:8px"><input id="fy" placeholder="Année / n° du devoir"><input id="fd" placeholder="Description" style="flex:1"><input id="fk" placeholder="Lien (https://…)"><label style="margin:0"><input type="checkbox" id="fp"> Épingler</label></div><div style="margin-top:12px"><button class="p" onclick="prep()">Vérifier</button></div></div>
- <div class="card"><h3 style="margin-top:0">Fichiers (${f.length})</h3><div class="fb"><input placeholder="Rechercher…" value="${esc(rsq)}" onchange="rsq=this.value;render()"><select onchange="rlv=this.value;render()">${opts([['','Tous niveaux']].concat(L),rlv)}</select><select onchange="rsc=this.value;render()">${opts([['','Toutes sections']].concat(S),rsc)}</select><select onchange="rss=this.value;render()">${opts([['','Tous statuts'],['pub','Publiés'],['draft','Brouillons']],rss)}</select></div><div class="w"><table><tr><th>Titre</th><th>Niveau</th><th>Section</th><th>Vues</th><th></th></tr>${f.map(x=>`<tr><td>${x.pin?'📌 ':''}${esc(x.title)}${x.status!='pub'?' <span class="b s">brouillon</span>':''}</td><td>${esc(x.level)}</td><td>${S.find(z=>z[0]==x.section)[1]}</td><td>${x.views||0}</td><td style="white-space:nowrap"><button onclick="fu('${x.id}',{status:'${x.status=='pub'?'draft':'pub'}'})">${x.status=='pub'?'Masquer':'Publier'}</button> <button onclick="fu('${x.id}',{pin:${!x.pin}})">📌</button> <button onclick="editF('${x.id}')">✎</button> <button class="d" onclick="delFile('${x.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=5><div class="empty"><i>📂</i>Aucun fichier.</div></td></tr>'}</table></div></div>`}
+ return `<h2 class="ph">Ressources</h2><div class="card"><h3 style="margin-top:0">Ajouter un PDF</h3><div class="row"><input type="file" id="ff" accept="application/pdf" multiple><input id="ft" placeholder="Titre (si un seul fichier)" style="flex:1"></div><div class="row" style="margin-top:8px"><select id="fl">${opts(L)}</select><select id="fs">${opts(S)}</select><select id="fm">${opts(['Semestre 1','Semestre 2'])}</select><select id="fu">${opts([['pub','Publié'],['draft','Brouillon']])}</select></div><div class="row" style="margin-top:8px"><input id="fy" placeholder="Année / n° du devoir"><input id="fd" placeholder="Description" style="flex:1"><input id="fk" placeholder="Lien (https://…)"><label style="margin:0"><input type="checkbox" id="fp"> Épingler</label></div><div style="margin-top:12px"><button class="p" onclick="prep()">Vérifier</button></div></div>
+ <div class="card"><h3 style="margin-top:0">Fichiers (${f.length})</h3><div class="fb"><input placeholder="Rechercher…" value="${esc(rsq)}" onchange="rsq=this.value;render()"><select onchange="rlv=this.value;render()">${opts([['','Tous niveaux']].concat(L),rlv)}</select><select onchange="rsc=this.value;render()">${opts([['','Toutes sections']].concat(S),rsc)}</select><select onchange="rss=this.value;render()">${opts([['','Tous statuts'],['pub','Publiés'],['draft','Brouillons']],rss)}</select></div><div class="w"><table><tr><th>Titre</th><th>Niveau</th><th>Section</th><th>Vues</th><th></th></tr>${f.map(x=>`<tr><td>${x.pin?'📌 ':''}${esc(x.title)}${x.status!='pub'?' <span class="b s">brouillon</span>':''}</td><td>${esc(x.level)}</td><td>${S.find(z=>z[0]==x.section)[1]}</td><td>${x.views||0}</td><td style="white-space:nowrap"><button onclick="fu('${x.id}',{status:'${x.status=='pub'?'draft':'pub'}'})">${x.status=='pub'?'Masquer':'Publier'}</button> <button onclick="fu('${x.id}',{pin:${!x.pin}})">📌</button> <button onclick="editF('${x.id}')">✎</button> <button class="d" onclick="delFile('${x.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=5><div class="empty">'+ILL.empty+'Aucun fichier.</div></td></tr>'}</table></div></div>`}
 async function fu(id,o){const r=await sb.from('files').update(o).eq('id',id);toast(r.error?r.error.message:'Mis à jour',!!r.error);go()}
-function prep(){const fl=$('#ff').files[0],t=$('#ft').value.trim();if(!fl||!t)return toast('Fichier PDF et titre requis.',1);file0=fl;draft={title:t,level:$('#fl').value,section:$('#fs').value,sem:$('#fm').value,status:$('#fu').value,year:$('#fy').value,description:$('#fd').value,link:$('#fk').value,pin:$('#fp').checked};render()}
-async function publish(){const path=crypto.randomUUID()+'.pdf',u=await sb.storage.from('pdfs').upload(path,file0,{contentType:'application/pdf'});
- if(u.error)return toast("Échec de l'envoi : "+u.error.message,1);
- const r=await sb.from('files').insert({...draft,path});if(r.error)return toast(r.error.message,1);draft=null;file0=null;toast('Fichier enregistré');go()}
+function prep(){const fl=[...$('#ff').files],t=$('#ft').value.trim();if(!fl.length||(fl.length==1&&!t))return toast('Fichier PDF et titre requis.',1);
+ files0=fl;draft={titles:fl.map(f=>fl.length==1?t:f.name.replace(/\.pdf$/i,'').replace(/_+/g,' ').trim()),level:$('#fl').value,section:$('#fs').value,sem:$('#fm').value,status:$('#fu').value,year:$('#fy').value,description:$('#fd').value,link:$('#fk').value,pin:$('#fp').checked};render()}
+async function publish(){let ok=0;const{titles,...d}=draft;
+ for(let i=0;i<files0.length;i++){const title=($('#ct_'+i)?.value||'').trim()||'Sans titre',path=crypto.randomUUID()+'.pdf';
+  const u=await sb.storage.from('pdfs').upload(path,files0[i],{contentType:'application/pdf'});if(u.error){toast("Échec de l'envoi : "+u.error.message,1);continue}
+  const r=await sb.from('files').insert({...d,title,path});if(r.error){toast(r.error.message,1);continue}ok++;toast(ok+' / '+files0.length)}
+ const n=files0.length;draft=null;files0=[];if(ok)toast(ok+' fichier(s) enregistré(s)');go()}
 function delFile(id){const f=files.find(x=>x.id===id);ask2(`Supprimer <b>${esc(f.title)}</b> ?`,'Supprimer',async()=>{await sb.storage.from('pdfs').remove([f.path]);await sb.from('files').delete().eq('id',id);toast('Fichier supprimé');go()})}
-function editF(id){const f=files.find(x=>x.id===id),d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Modifier</h3><label>Titre</label><input id="et" value="${esc(f.title)}"><label>Description</label><input id="ed" value="${esc(f.description||'')}"><label>Année / n°</label><input id="ey" value="${esc(f.year||'')}"><label>Niveau</label><select id="el">${opts(L,f.level)}</select><label>Section</label><select id="es">${opts(S,f.section)}</select><label>Semestre</label><select id="em">${opts(['Semestre 1','Semestre 2'],f.sem)}</select><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveF('${id}')">Enregistrer</button></div></div>`;document.body.appendChild(d)}
+function editF(id){const f=files.find(x=>x.id===id),d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Modifier</h3><label>Titre</label><input id="et" value="${esc(f.title)}"><label>Description</label><input id="ed" value="${esc(f.description||'')}"><label>Année / n°</label><input id="ey" value="${esc(f.year||'')}"><label>Niveau</label><select id="el">${opts(L,f.level)}</select><label>Section</label><select id="es">${opts(S,f.section)}</select><label>Semestre</label><select id="em">${opts(['Semestre 1','Semestre 2'],f.sem)}</select><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveF('${id}')">Enregistrer</button></div></div>`;mod(d)}
 async function saveF(id){const r=await sb.from('files').update({title:$('#et').value.trim()||'Sans titre',description:$('#ed').value,year:$('#ey').value,level:$('#el').value,section:$('#es').value,sem:$('#em').value}).eq('id',id);askClose();toast(r.error?r.error.message:'Modifié',!!r.error);go()}
 /* Students */
 const SB={approved:['Approuvé',''],rejected:['Refusé','r'],suspended:['Suspendu','s']};
 function accV(){
  const a=studs.filter(s=>s.status!='pending'&&(!tlv||s.level===tlv)&&(!tst||s.status===tst)&&(!tsq||(s.massar+' '+(s.full_name||'')).toLowerCase().includes(tsq.toLowerCase())));
- return `<h2 class="ph">Élèves <span class="b">${a.length}</span></h2><div class="card"><div class="fb"><input placeholder="Rechercher (nom ou Massar)…" value="${esc(tsq)}" onchange="tsq=this.value;render()"><select onchange="tlv=this.value;render()">${opts([['','Tous niveaux']].concat(L),tlv)}</select><select onchange="tst=this.value;render()">${opts([['','Tous statuts'],['approved','Approuvés'],['suspended','Suspendus'],['rejected','Refusés']],tst)}</select><button onclick="exportCsv()">⬇ CSV</button></div><div class="w"><table><tr><th>Massar</th><th>Nom</th><th>Niveau</th><th>Statut</th><th></th></tr>${a.map(s=>`<tr><td>${esc(s.massar)}</td><td>${esc(s.full_name||'—')}</td><td><select onchange="upd(['${s.id}'],{level:this.value})">${opts(L,s.level)}</select>${xt(s.id)}</td><td><span class="st ${SB[s.status][1]}">${SB[s.status][0]}</span></td><td style="white-space:nowrap"><button onclick="editS('${s.id}')">✎</button> <button onclick="editX('${s.id}')" title="Niveaux supplémentaires">➕</button> <button onclick="upd(['${s.id}'],{status:'${s.status=='suspended'?'approved':'suspended'}'})">${s.status=='suspended'?'Réactiver':'Suspendre'}</button> <button onclick="resetPw('${s.id}','${esc(s.massar)}')">🔑</button> <button class="d" onclick="delSt('${s.id}','${esc(s.massar)}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=5><div class="empty"><i>👥</i>Aucun élève.</div></td></tr>'}</table></div></div>`}
+ return `<h2 class="ph">Élèves <span class="b">${a.length}</span></h2><div class="card"><div class="fb"><input placeholder="Rechercher (nom ou Massar)…" value="${esc(tsq)}" onchange="tsq=this.value;render()"><select onchange="tlv=this.value;render()">${opts([['','Tous niveaux']].concat(L),tlv)}</select><select onchange="tst=this.value;render()">${opts([['','Tous statuts'],['approved','Approuvés'],['suspended','Suspendus'],['rejected','Refusés']],tst)}</select><button onclick="exportCsv()">⬇ CSV</button></div><div class="w"><table><tr><th>Massar</th><th>Nom</th><th>Niveau</th><th>Statut</th><th>Dernière activité</th><th></th></tr>${a.map(s=>`<tr><td>${esc(s.massar)}</td><td>${esc(s.full_name||'—')}</td><td><select onchange="upd(['${s.id}'],{level:this.value})">${opts(L,s.level)}</select>${xt(s.id)}</td><td><span class="st ${SB[s.status][1]}">${SB[s.status][0]}</span></td><td>${la(s.id)}</td><td style="white-space:nowrap"><button onclick="editS('${s.id}')">✎</button> <button onclick="editX('${s.id}')" title="Niveaux supplémentaires">➕</button> <button onclick="upd(['${s.id}'],{status:'${s.status=='suspended'?'approved':'suspended'}'})">${s.status=='suspended'?'Réactiver':'Suspendre'}</button> <button onclick="resetPw('${s.id}','${esc(s.massar)}')">🔑</button> <button class="d" onclick="delSt('${s.id}','${esc(s.massar)}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=6><div class="empty">'+ILL.empty+'Aucun élève.</div></td></tr>'}</table></div></div>`}
 const xt=id=>{const e=sx.filter(x=>x.user_id===id).map(x=>x.level);return e.length?`<div class="mu">+ ${e.map(esc).join(', ')}</div>`:''};
 function editX(id){const s=studs.find(x=>x.id===id),cur=sx.filter(x=>x.user_id===id).map(x=>x.level);xo=L.filter(l=>l!==s.level);const d=document.createElement('div');d.id='cm';
- d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Niveaux supplémentaires</h3><p class="mu">${esc(s.massar)}${nm(id)} · niveau principal : ${esc(s.level)}</p>${xo.map((l,i)=>`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="x_${i}" style="width:auto" ${cur.includes(l)?'checked':''}> ${esc(l)}</label>`).join('')||'<p class="mu">Aucun autre niveau.</p>'}<div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveX('${id}')">Enregistrer</button></div></div>`;document.body.appendChild(d)}
+ d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Niveaux supplémentaires</h3><p class="mu">${esc(s.massar)}${nm(id)} · niveau principal : ${esc(s.level)}</p>${xo.map((l,i)=>`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="x_${i}" style="width:auto" ${cur.includes(l)?'checked':''}> ${esc(l)}</label>`).join('')||'<p class="mu">Aucun autre niveau.</p>'}<div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveX('${id}')">Enregistrer</button></div></div>`;mod(d)}
 async function saveX(id){const ch=xo.filter((l,i)=>$('#x_'+i).checked);askClose();let r=await sb.from('student_levels').delete().eq('user_id',id);if(!r.error&&ch.length)r=await sb.from('student_levels').insert(ch.map(l=>({user_id:id,level:l})));toast(r.error?r.error.message:'Niveaux enregistrés',!!r.error);go()}
-function editS(id){const s=studs.find(x=>x.id===id),d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">${esc(s.massar)}</h3><label>Nom et prénom</label><input id="sn" value="${esc(s.full_name||'')}"><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveS('${id}')">Enregistrer</button></div></div>`;document.body.appendChild(d)}
+function editS(id){const s=studs.find(x=>x.id===id),d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">${esc(s.massar)}</h3><label>Nom et prénom</label><input id="sn" value="${esc(s.full_name||'')}"><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveS('${id}')">Enregistrer</button></div></div>`;mod(d)}
 async function saveS(id){const n=$('#sn').value.trim();if(n&&!/^[A-Za-zÀ-ÿ' -]{3,60}$/.test(n))return toast('Nom en lettres latines.',1);askClose();await upd([id],{full_name:n||null})}
 async function resetPw(id,m){const p=Math.random().toString(36).slice(2,10),r=await sb.rpc('admin_reset_password',{uid:id,pw:p});if(r.error)return toast(r.error.message,1);ask(`Mot de passe temporaire de <b>${esc(m)}${nm(id)}</b> :<br><br><code>${p}</code><br><br><span class="mu">Communiquez-le à l'élève.</span>`,'OK',null)}
 function delSt(id,m){ask2(`Supprimer le compte <b>${esc(m)}${nm(id)}</b> ?`,'Supprimer',async()=>{const r=await sb.rpc('admin_delete_user',{uid:id});toast(r.error?r.error.message:'Compte supprimé',!!r.error);go()})}
@@ -209,7 +226,7 @@ function lvV(){return `<h2 class="ph">Niveaux</h2><div class="card"><h3 style="m
 async function addLv(){const n=$('#ln').value.trim(),c=$('#lc').value.trim().toUpperCase();if(!n)return toast('Nom requis.',1);
  let r=await sb.from('levels').insert({name:n,is_private:$('#lq').checked,position:LV.length+1});
  if(!r.error&&c)r=await sb.from('level_codes').insert({level:n,code:c});toast(r.error?(r.error.message.includes('duplicate')?'Nom ou code déjà utilisé.':r.error.message):'Niveau créé',!!r.error);go()}
-function editLv(i){const l=LV[i],d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Modifier le niveau</h3><label>Nom</label><input id="en" value="${esc(l.name)}"><label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="eq" style="width:auto" ${l.is_private?'checked':''}> Privé (caché de l'inscription)</label><p class="mu">Renommer un niveau met à jour automatiquement tous les élèves et fichiers concernés.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveLv(${i})">Enregistrer</button></div></div>`;document.body.appendChild(d)}
+function editLv(i){const l=LV[i],d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Modifier le niveau</h3><label>Nom</label><input id="en" value="${esc(l.name)}"><label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="eq" style="width:auto" ${l.is_private?'checked':''}> Privé (caché de l'inscription)</label><p class="mu">Renommer un niveau met à jour automatiquement tous les élèves et fichiers concernés.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveLv(${i})">Enregistrer</button></div></div>`;mod(d)}
 async function saveLv(i){const old=LV[i].name,n=$('#en').value.trim();if(!n)return toast('Nom requis.',1);
  const r=await sb.from('levels').update({name:n,is_private:$('#eq').checked}).eq('name',old);askClose();
  if(r.error)toast(r.error.message.includes('duplicate')?'Ce nom existe déjà.':r.error.message,1);else{if(pl===old)pl=null;toast('Niveau modifié')}go()}
@@ -217,16 +234,154 @@ async function setCode(i){const n=LV[i].name,c=$('#c_'+i).value.trim().toUpperCa
 function delLv(i){ask2(`Supprimer le niveau <b>${esc(LV[i].name)}</b> ?`,'Supprimer',async()=>{const r=await sb.from('levels').delete().eq('name',LV[i].name);toast(r.error?'Impossible : des élèves ou fichiers utilisent ce niveau.':'Niveau supprimé',!!r.error);go()})}
 const AR={'Connexion':'تسجيل الدخول','Code Massar':'رمز مسار','Mot de passe':'كلمة السر','Mot de passe (6 min)':'كلمة السر (6 أحرف على الأقل)','Se connecter':'دخول',"Première visite ? S'inscrire":'أول زيارة؟ سجّل الآن','Inscription':'التسجيل','Envoyer la demande':'إرسال الطلب','Retour':'رجوع','Niveau':'المستوى','Leçons':'الدروس','Exercices':'التمارين','Devoirs & Examens':'الفروض والامتحانات','Autres Ressources':'موارد أخرى','★ Favoris':'★ المفضلة','Tous semestres':'كل الفصول','Semestre 1':'الفصل 1','Semestre 2':'الفصل 2','Consulter':'معاينة','Nouveau':'جديد','Vu':'تمت المعاينة','Aucun fichier.':'لا توجد ملفات.','Déconnexion':'خروج','Actualiser':'تحديث','Ressource liée':'مورد مرفق','En attente':'قيد الانتظار','Approuvé':'مقبول','Refusé':'مرفوض','Suspendu':'موقوف','Aller':'اذهب','Nom et prénom (en français)':'الاسم الكامل (بالفرنسية)',"Code d'invitation (facultatif)":'رمز الدعوة (اختياري)',"Niveau (ignoré si code d'invitation)":'المستوى (يُتجاهل مع رمز الدعوة)','Chargement…':'جارٍ التحميل…','Favoris':'المفضلة','Les mathématiques, simplement organisées.':'الرياضيات، منظمة بكل بساطة.','Leçons, exercices, devoirs et examens de votre professeur, classés par niveau dans un seul espace.':'دروس وتمارين وفروض وامتحانات أستاذك مصنفة حسب المستوى في فضاء واحد.','Ressources classées par niveau':'موارد مصنفة حسب المستوى','Consultation sécurisée en ligne':'معاينة آمنة عبر الإنترنت','Favoris et reprise de lecture':'مفضلة واستئناف القراءة','Confirmer':'تأكيد','AIT SI Abdellah':'ايت سي عبدالله','Professeur de mathématiques au cycle secondaire qualifiant':'أستاذ مادة الرياضيات بالسلك الثانوي التأهيلي'};
 const PH={'Rechercher…':'بحث…','Page':'صفحة'};
+const IC={book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',filetext:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',layout:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',play:'<polygon points="5 3 19 12 5 21 5 3"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'};
+const ic=(n,z)=>`<svg class="i" viewBox="0 0 24 24" width="${z||20}" height="${z||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+const ILL={empty:'<svg class="ill" viewBox="0 0 120 90" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a6 6 0 0 1 6-6h22l8 9h42a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="var(--soft)" stroke="var(--pr)"/><path d="M12 38h96" stroke="var(--pr)" opacity=".4"/><path d="M30 58h24M30 67h14" stroke="var(--pr)" opacity=".5"/><circle cx="84" cy="58" r="12" fill="#fff" stroke="var(--pr2)"/><path d="m93 67 9 9" stroke="var(--pr2)"/></svg>',
+hero:'<svg class="ill" viewBox="0 0 260 130" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g opacity=".25" stroke-width="1"><path d="M20 20v95M20 115h230M20 75h230M20 35h230M80 20v95M140 20v95M200 20v95"/></g><path d="M20 100C60 100 70 30 120 40S190 110 245 25" stroke-width="3"/><circle cx="120" cy="40" r="5" fill="#fff"/><circle cx="245" cy="25" r="5" fill="#fff"/><path d="M196 78h26M209 65v26" opacity=".6" stroke-width="2"/></svg>'};
+const TXT=`Professeur=>الأستاذ
+Vue élève=>عرض التلميذ
+Espace Professeur=>فضاء الأستاذ
+Tableau de bord=>لوحة التحكم
+Demandes=>الطلبات
+Ressources=>الموارد
+Élèves=>التلاميذ
+Niveaux=>المستويات
+Activité=>النشاط
+Sauvegarde=>نسخة احتياطية
+Élèves actifs=>التلاميذ النشطون
+Demandes en attente=>طلبات في الانتظار
+Fichiers publiés=>الملفات المنشورة
+Vues totales=>إجمالي المشاهدات
+Par niveau=>حسب المستوى
+Fichiers les plus consultés=>الملفات الأكثر معاينة
+Aucune donnée pour le moment.=>لا توجد بيانات حالياً.
+Demandes d'inscription=>طلبات التسجيل
+✓ Approuver la sélection=>✓ قبول المحدد
+✕ Refuser la sélection=>✕ رفض المحدد
+Massar=>مسار
+Nom=>الاسم
+Date=>التاريخ
+Motif (refus)=>سبب الرفض
+Facultatif=>اختياري
+Aucune demande en attente.=>لا توجد طلبات في الانتظار.
+Confirmer la publication=>تأكيد النشر
+Annuler=>إلغاء
+Ajouter un PDF=>إضافة ملفات PDF
+Vérifier=>مراجعة
+Épingler=>تثبيت
+Publié=>منشور
+Brouillon=>مسودة
+Tous niveaux=>كل المستويات
+Toutes sections=>كل الأقسام
+Tous statuts=>كل الحالات
+Publiés=>المنشورة
+Brouillons=>المسودات
+Titre (si un seul fichier)=>العنوان (عند ملف واحد)
+Description=>الوصف
+Année / n° du devoir=>السنة / رقم الفرض
+Lien (https://…)=>رابط (https://…)
+Masquer=>إخفاء
+Publier=>نشر
+Vues=>المشاهدات
+Section=>القسم
+Rechercher (nom ou Massar)…=>بحث (الاسم أو رمز مسار)…
+Tous les fichiers=>كل الملفات
+Approuvés=>المقبولون
+Suspendus=>الموقوفون
+Refusés=>المرفوضون
+Réactiver=>إعادة التفعيل
+Suspendre=>تعليق
+Statut=>الحالة
+Dernière activité=>آخر نشاط
+Aucun élève.=>لا يوجد تلاميذ.
+Nouveau niveau=>مستوى جديد
+Nom du niveau=>اسم المستوى
+Code d'invitation=>رمز الدعوة
+Créer=>إنشاء
+Privé=>خاص
+Public=>عام
+Type=>النوع
+Un niveau privé n'apparaît pas à l'inscription ; les élèves y entrent avec le code d'invitation.=>المستوى الخاص لا يظهر عند التسجيل، ويدخله التلاميذ برمز الدعوة.
+Modifier=>تعديل
+Modifier le niveau=>تعديل المستوى
+Privé (caché de l'inscription)=>خاص (مخفي عن التسجيل)
+Renommer un niveau met à jour automatiquement tous les élèves et fichiers concernés.=>تغيير اسم المستوى يحدّث تلقائياً كل التلاميذ والملفات المرتبطين به.
+Enregistrer=>حفظ
+Année / n°=>السنة / الرقم
+Semestre=>الفصل
+Niveaux supplémentaires=>مستويات إضافية
+Aucun autre niveau.=>لا توجد مستويات أخرى.
+Nom et prénom=>الاسم الكامل
+Dernière confirmation : cette action est irréversible.=>تأكيد أخير: هذا الإجراء لا رجعة فيه.
+Continuer=>متابعة
+Supprimer=>حذف
+Supprimer le compte=>حذف حساب
+Supprimer le niveau=>حذف المستوى
+?=>؟
+Ont consulté=>اطلعوا على الملف
+N'ont pas encore consulté=>لم يطلعوا بعد
+Élève=>التلميذ
+Fichier=>الملف
+Aucune activité pour le moment.=>لا يوجد نشاط حالياً.
+Mot de passe temporaire de=>كلمة السر المؤقتة لـ
+Communiquez-le à l'élève.=>سلّمها للتلميذ.
+OK=>موافق
+Aperçu élève · niveau=>معاينة التلميذ · المستوى
+Reprendre la lecture=>تابع القراءة
+Enregistré=>تم الحفظ
+Mis à jour=>تم التحديث
+Aucune sélection=>لا يوجد تحديد
+Élève approuvé=>تم قبول التلميذ
+Demande refusée=>تم رفض الطلب
+Fichier enregistré=>تم حفظ الملف
+Fichier supprimé=>تم حذف الملف
+Modifié=>تم التعديل
+Compte supprimé=>تم حذف الحساب
+Niveau créé=>تم إنشاء المستوى
+Niveau modifié=>تم تعديل المستوى
+Niveau supprimé=>تم حذف المستوى
+Code enregistré=>تم حفظ الرمز
+Niveaux enregistrés=>تم حفظ المستويات
+Nom requis.=>الاسم مطلوب.
+Fichier PDF et titre requis.=>ملف PDF والعنوان مطلوبان.
+Ce nom existe déjà.=>هذا الاسم موجود مسبقاً.
+Nom ou code déjà utilisé.=>الاسم أو الرمز مستعمل مسبقاً.
+Code déjà utilisé.=>الرمز مستعمل مسبقاً.
+Impossible : des élèves ou fichiers utilisent ce niveau.=>غير ممكن: يوجد تلاميذ أو ملفات في هذا المستوى.
+Nom en lettres latines.=>الاسم بالحروف اللاتينية.
+Préparation…=>جارٍ التحضير…
+Sauvegarde téléchargée=>تم تنزيل النسخة الاحتياطية.
+Session ouverte sur un autre appareil. Reconnectez-vous.=>تم فتح الحساب على جهاز آخر. أعد تسجيل الدخول.`;
+TXT.split('\n').forEach(l=>{const k=l.indexOf('=>');if(k>0)AR[l.slice(0,k)]=l.slice(k+2)});
+const RX=[[/^Fichiers \((\d+)\)$/,m=>'الملفات ('+m[1]+')'],[/^Statut du compte : (.*)$/,m=>'حالة الحساب : '+(AR[m[1]]||m[1])],[/^Page (\d+)$/,m=>'الصفحة '+m[1]],[/^(\d+) fichier\(s\) enregistré\(s\)$/,m=>m[1]+' ملف(ات) محفوظة'],[/^(\d+) demande\(s\) traitée\(s\)$/,m=>'تمت معالجة '+m[1]+' طلب(ات)'],[/^(.*) · niveau principal : (.*)$/,m=>m[1]+' · المستوى الرئيسي : '+m[2]],[/^Échec de l'envoi : (.*)$/,m=>'فشل الرفع : '+m[1]],[/^Confirmer \((\d+)\)$/,m=>'تأكيد ('+m[1]+')'],[/^(.*) \(([\d.]+) Mo\)$/,m=>m[1]+' ('+m[2]+' ميغا)'],[/^Supprimer (.*)$/,m=>null]].filter(x=>x[1]({1:'',2:''})!==null);
+const tl=t=>{if(Object.prototype.hasOwnProperty.call(AR,t))return AR[t];for(const[re,f]of RX){const m=t.match(re);if(m)return f(m)}return null};
 function applyLang(r){if(!r){applyLang($('#nav'));applyLang($('#app'));return}
- const ar=lang=='ar'&&!(isT()&&mode=='teacher');$('#app').dir=ar?'rtl':'ltr';if(!ar)return;
+ const ar=lang=='ar';if(['app','cm','pv'].includes(r.id))r.dir=ar?'rtl':'ltr';if(!ar)return;
  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);
- a.forEach(n=>{const t=n.textContent.trim();if(AR[t])n.textContent=AR[t];else if(t.startsWith('Statut du compte : ')){const k=t.slice(19);n.textContent='حالة الحساب : '+(AR[k]||k)}});
- r.querySelectorAll('[placeholder]').forEach(e=>{if(PH[e.placeholder])e.placeholder=PH[e.placeholder]})}
+ a.forEach(n=>{const t=n.textContent.trim();if(!t)return;const v=tl(t);if(v)n.textContent=v});
+ r.querySelectorAll('[placeholder]').forEach(e=>{const v=PH[e.placeholder]||tl(e.placeholder);if(v)e.placeholder=v})}
+function mod(d){document.body.appendChild(d);applyLang(d)}
+async function all(t,desc){let o=[],i=0;for(;;){let q=sb.from(t).select('*');if(desc)q=q.order('opened_at',{ascending:false});const r=await q.range(i,i+999);if(r.error||!r.data||!r.data.length)break;o=o.concat(r.data);if(r.data.length<1000||(desc&&o.length>=3000))break;i+=1000}return o}
+function cont(){if(isT())return'';const u=Object.values(uf).filter(x=>x.seen&&x.updated_at&&files.some(f=>f.id===x.file_id&&f.status==='pub')).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))[0];if(!u)return'';const f=files.find(x=>x.id===u.file_id);
+ return `<div class="cont"><span>${ic('play',26)}</span><div class="t"><small>Reprendre la lecture</small><b>${esc(f.title)}</b>${u.last_page>1?`<small>Page ${u.last_page}</small>`:''}</div><button onclick="openPdf('${f.id}')">Continuer</button></div>`}
+const la=id=>{const a=act.find(x=>x.user_id===id);return a?new Date(a.opened_at).toLocaleDateString('fr'):'—'};
+function actV(){
+ const who=id=>{const s=studs.find(x=>x.id===id);return s?esc(s.massar)+(s.full_name?' · '+esc(s.full_name):''):'—'},ft=id=>{const f=files.find(x=>x.id===id);return f?esc(f.title):'—'};
+ let h=`<h2 class="ph">Activité</h2><div class="card"><div class="fb"><select onchange="afl=this.value;render()">${opts([['','Tous les fichiers']].concat(files.map(f=>[f.id,f.title])),afl)}</select></div>`;
+ const f=files.find(x=>x.id===afl);
+ if(f){const seen=new Set(act.filter(a=>a.file_id===afl).map(a=>a.user_id)),aud=studs.filter(s=>s.status==='approved'&&(s.level===f.level||sx.some(x=>x.user_id===s.id&&x.level===f.level))),no=aud.filter(s=>!seen.has(s.id)),yes=aud.filter(s=>seen.has(s.id));
+  const L2=(t,a)=>`<div style="flex:1;min-width:220px"><b>${t}</b> <span class="b s">${a.length}</span><div class="mu" style="margin-top:6px">${a.map(s=>`<div>${esc(s.massar)}${s.full_name?' · '+esc(s.full_name):''}</div>`).join('')||'—'}</div></div>`;
+  h+=`<div class="row" style="align-items:flex-start;margin-bottom:14px">${L2('Ont consulté',yes)}${L2("N'ont pas encore consulté",no)}</div>`}
+ const rows=act.filter(a=>!afl||a.file_id===afl).slice(0,100);
+ return h+`<div class="w"><table><tr><th>Élève</th><th>Fichier</th><th>Date</th></tr>${rows.map(a=>`<tr><td>${who(a.user_id)}</td><td>${ft(a.file_id)}</td><td>${new Date(a.opened_at).toLocaleString('fr')}</td></tr>`).join('')||'<tr><td colspan=3><div class="empty">'+ILL.empty+'Aucune activité pour le moment.</div></td></tr>'}</table></div></div>`}
+async function backup(){toast('Préparation…');const o={application:'Maths4all',date:new Date().toISOString()};
+ for(const t of ['levels','level_codes','profiles','student_levels','files','activity'])o[t]=await all(t);
+ const b=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='maths4all-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Sauvegarde téléchargée')}
 function setLang(){lang=lang=='ar'?'fr':'ar';try{localStorage.setItem('m4a_l',lang)}catch(e){}render()}
 function mark(){try{localStorage.setItem('m4a_last_'+P.id,Date.now())}catch(e){}}
 function banner(l){if(isT())return'';let t=0;try{t=+(localStorage.getItem('m4a_last_'+P.id)||0)}catch(e){}
  if(!t){mark();return''}const n=l.filter(f=>new Date(f.created_at)>t&&!uf[f.id]?.seen).length;
- return n?`<div class="card">🔔 ${n} nouvelle(s) ressource(s) · <span class="ar">${n} موارد جديدة</span> <button onclick="mark();render()">OK</button></div>`:''}
+ return n?`<div class="card">${ic('bell',16)} ${n} nouvelle(s) ressource(s) · <span class="ar">${n} موارد جديدة</span> <button onclick="mark();render()">OK</button></div>`:''}
 function wmSet(){const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='160'><text x='20' y='90' font-size='22' font-family='sans-serif' fill='#666' transform='rotate(-25 150 80)'>Maths4all · ${P.massar}</text></svg>`;$('#wm').style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")'}
 function exportCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Code Massar','Nom','Niveau','Statut']].concat(studs.map(s=>[s.massar,s.full_name,s.level,s.status]));const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='eleves-maths4all.csv';a.click()}
 /* PWA */
@@ -239,6 +394,7 @@ addEventListener('appinstalled',()=>{dip=null;render()});
 async function install(){
  if(dip){dip.prompt();await dip.userChoice;dip=null;render();return}
  ask("<b>Installer Maths4all</b><br><br>Dans Safari : touchez <b>Partager</b> (carré avec flèche), puis <b>Sur l'écran d'accueil</b>.<br><span class=\"ar\">في سفاري: اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</span>",'OK',null)}
+setInterval(async()=>{if(P&&!isT()&&!document.hidden){const k=await sb.rpc('session_ok');if(k.data===false){await kick();render()}}},25000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 init();
 </script>
