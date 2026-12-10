@@ -92,7 +92,7 @@ main.wide{max-width:1240px}.ft{text-align:center;color:var(--mu);font-size:12px;
 .side button.on span{color:#fff!important}.side button.on{background:linear-gradient(135deg,#0B2545,#1B4B8F)}
 .st{background:#E1F4EA;color:#1E9E6A}.st.s{background:#FDECEA;color:#c0392b}.st.r{background:#EEF1F4;color:#5B7083}
 .b{background:linear-gradient(135deg,#E0902F,#D6457A)}.b.s{background:var(--soft);color:var(--pr)}
-.ph{color:var(--pr2)}.chip{background:#E4ECF7;color:#1B4B8F}
+.lk{border:0;background:transparent;color:var(--pr);padding:8px 0 0;min-height:0;text-decoration:underline;font-weight:500;text-align:start}.ph{color:var(--pr2)}.chip{background:#E4ECF7;color:#1B4B8F}
 @media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:26px}.hero h1{font-size:24px}.panel{padding:24px 20px}main{padding:12px}button,input,select{min-height:42px}}
 @media print{body{display:none}}
 </style>
@@ -110,7 +110,7 @@ const S=[['lecons','Leçons'],['exercices','Exercices'],['devoirs','Devoirs & Ex
 const ST={pending:['En attente','حسابك قيد المراجعة من طرف الأستاذ.'],approved:['Approuvé',''],rejected:['Refusé','تم رفض طلبك.'],suspended:['Suspendu','حسابك موقوف مؤقتاً.']};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opts=(a,v)=>a.map(x=>{const k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return `<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`}).join('');
-let act=[],afl='',files0=[],sx=[],xo=[],cl=null,lvs=[],lang=(()=>{try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return'fr'}})(),codes=[],LV=[],pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='st',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
+let inv=false,rf={},act=[],afl='',files0=[],sx=[],xo=[],cl=null,lvs=[],lang=(()=>{try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return'fr'}})(),codes=[],LV=[],pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='st',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
 const em=m=>m.toLowerCase()+'@maths4all.app',isT=()=>P&&P.role==='teacher';
 async function init(){
  if(SB_URL.startsWith('COLLER')){$('#app').innerHTML='<div class="card err">Configurez SB_URL et SB_KEY dans index.html.</div>';return}
@@ -135,19 +135,22 @@ function tp(id){const e=$('#'+id);e.type=e.type=='password'?'text':'password'}
 function authView(){
  const hero=`<div class="hero"><div class="logo" style="font-size:22px"><i style="background:#ffffff26">∑</i>Maths4all</div><h1>Les mathématiques, simplement organisées.</h1><p>Leçons, exercices, devoirs et examens de votre professeur, classés par niveau dans un seul espace.</p><ul><li><i>${ic('book',16)}</i>Ressources classées par niveau</li><li><i>${ic('lock',16)}</i>Consultation sécurisée en ligne</li><li><i>${ic('star',16)}</i>Favoris et reprise de lecture</li></ul>${ILL.hero}<div class="by"><b>AIT SI Abdellah</b><span>Professeur de mathématiques au cycle secondaire qualifiant</span></div></div>`;
  const seg=`<div class="seg"><button class="${reg?'':'on'}" onclick="reg=false;msg='';render()">Connexion</button><button class="${reg?'on':''}" onclick="reg=true;msg='';render()">Inscription</button></div>`;
- const pw=(id,ph)=>`<div class="pw"><input id="${id}" type="password" autocomplete="${id=='lp'?'current-password':'new-password'}"><button type="button" onclick="tp('${id}')" aria-label="afficher">👁</button></div>`;
- const form=reg?`${seg}<p class="ar">طلب التسجيل يخضع لموافقة الأستاذ</p><label>Code Massar</label><input id="rm" autocomplete="username" placeholder="R123456789" maxlength="10" autocapitalize="characters"><label>Nom et prénom (en français)</label><input id="rn" autocomplete="name"><label>Mot de passe (6 min)</label>${pw('rp')}<label>Confirmer</label>${pw('rp2')}<label>Niveau (ignoré si code d'invitation)</label><select id="rl">${opts(PUB())}</select><label>Code d'invitation (facultatif)</label><input id="ri"><p class="err">${esc(msg)}</p><button class="p" onclick="register()">Envoyer la demande</button>`
- :`${seg}<p class="ar">تسجيل الدخول برمز مسار</p><label>Code Massar</label><input id="lm" autocomplete="username" placeholder="R123456789" maxlength="15" autocapitalize="characters" onkeydown="if(event.key=='Enter')$('#lp').focus()"><label>Mot de passe</label>${pw('lp')}<p class="err">${esc(msg)}</p><button class="p" onclick="login()">Se connecter</button>`;
+ const pw=(id,ph)=>`<div class="pw"><input id="${id}" type="password" value="${esc(rf[id]||'')}" autocomplete="${id=='lp'?'current-password':'new-password'}"><button type="button" onclick="tp('${id}')" aria-label="afficher">👁</button></div>`;
+ const form=reg?`${seg}<p class="ar">طلب التسجيل يخضع لموافقة الأستاذ</p><label>Code Massar</label><input id="rm" value="${esc(rf.rm||'')}" autocomplete="username" placeholder="R123456789" maxlength="10" autocapitalize="characters"><label>Nom et prénom (en français)</label><input id="rn" value="${esc(rf.rn||'')}" autocomplete="name"><label>Mot de passe (6 min)</label>${pw('rp')}<label>Confirmer</label>${pw('rp2')}<label>Niveau${inv||rf.ri?" (ignoré si code d'invitation)":''}</label><select id="rl">${opts(PUB(),rf.rl)}</select>${inv||rf.ri?`<label>Code d'invitation</label><input id="ri" value="${esc(rf.ri||'')}"><button type="button" class="lk" onclick="toggleInv()">Annuler le code</button>`:`<button type="button" class="lk" onclick="toggleInv()">J'ai un code d'invitation</button>`}<p class="err">${esc(msg)}</p><button class="p" onclick="register()">Envoyer la demande</button>`
+ :`${seg}<p class="ar">تسجيل الدخول برمز مسار</p><label>Code Massar</label><input id="lm" value="${esc(rf.lm||'')}" autocomplete="username" placeholder="R123456789" maxlength="15" autocapitalize="characters" onkeydown="if(event.key=='Enter')$('#lp').focus()"><label>Mot de passe</label>${pw('lp')}<p class="err">${esc(msg)}</p><button class="p" onclick="login()">Se connecter</button>`;
  return `<div class="auth">${hero}<div class="panel">${form}</div></div>`}
-async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#lm').value.trim()),password:$('#lp').value});if(error){msg=error.message.includes('Invalid login')?'Identifiants incorrects. / بيانات غير صحيحة.':'Erreur : '+error.message;return render()}msg='';await sb.rpc('claim_session');await go();if(!P){msg='Profil introuvable (voir script de réparation SQL). / لا يوجد ملف شخصي لهذا الحساب.';await sb.auth.signOut();render()}}
+async function login(){rf={lm:$('#lm').value};const{error}=await sb.auth.signInWithPassword({email:em($('#lm').value.trim()),password:$('#lp').value});if(error){msg=error.message.includes('Invalid login')?'Identifiants incorrects. / بيانات غير صحيحة.':'Erreur : '+error.message;return render()}msg='';rf={};await sb.rpc('claim_session');await go();if(!P){msg='Profil introuvable (voir script de réparation SQL). / لا يوجد ملف شخصي لهذا الحساب.';await sb.auth.signOut();render()}}
+function saveRf(){const g=i=>$('#'+i)?$('#'+i).value:'';rf={rm:g('rm'),rn:g('rn'),rp:g('rp'),rp2:g('rp2'),rl:g('rl'),ri:g('ri')}}
+function toggleInv(){saveRf();inv=!(inv||rf.ri);if(!inv)rf.ri='';render();setTimeout(()=>{const e=$('#ri');if(e)e.focus()},0)}
 async function register(){
+ saveRf();
  const m=$('#rm').value.trim().toUpperCase(),p=$('#rp').value,n=$('#rn').value.trim().replace(/\s+/g,' ');
  if(!/^[A-Z][0-9]{9}$/.test(m)){msg='Code Massar invalide (ex. R123456789). / رمز مسار غير صحيح.';return render()}
  if(!/^[A-Za-zÀ-ÿ' -]{3,60}$/.test(n)){msg='Nom et prénom en lettres latines (français). / الاسم بالفرنسية.';return render()}
  if(p.length<6||p!==$('#rp2').value){msg='Mots de passe différents ou trop courts.';return render()}
- const{error}=await sb.auth.signUp({email:em(m),password:p,options:{data:{massar:m,full_name:n,level:$('#rl').value,invite:$('#ri').value.trim()}}});
- if(error){msg=error.message.includes('registered')?'Ce code existe déjà.':$('#ri').value.trim()?'Code d\'invitation invalide.':'Erreur : '+error.message;return render()}
- await sb.rpc('claim_session');await go()}
+ const{error}=await sb.auth.signUp({email:em(m),password:p,options:{data:{massar:m,full_name:n,level:$('#rl').value,invite:(rf.ri||'').trim()}}});
+ if(error){msg=error.message.includes('registered')?'Ce code existe déjà.':(rf.ri||'').trim()?'Code d\'invitation invalide.':'Erreur : '+error.message;return render()}
+ rf={};inv=false;await sb.rpc('claim_session');await go()}
 /* STUDENT */
 function studentView(){
  if(!P)return'';
@@ -366,9 +369,15 @@ Impossible : des élèves ou fichiers utilisent ce niveau.=>غير ممكن: ي�
 Nom en lettres latines.=>الاسم بالحروف اللاتينية.
 Préparation…=>جارٍ التحضير…
 Sauvegarde téléchargée=>تم تنزيل النسخة الاحتياطية.
-Session ouverte sur un autre appareil. Reconnectez-vous.=>تم فتح الحساب على جهاز آخر. أعد تسجيل الدخول.`;
+Session ouverte sur un autre appareil. Reconnectez-vous.=>تم فتح الحساب على جهاز آخر. أعد تسجيل الدخول.
+Code d'invitation invalide.=>رمز الدعوة غير صحيح.
+J'ai un code d'invitation=>لدي رمز دعوة
+Annuler le code=>إلغاء الرمز
+Code d'invitation=>رمز الدعوة
+Ce code existe déjà.=>هذا الرمز مسجَّل مسبقاً.
+Mots de passe différents ou trop courts.=>كلمتا السر مختلفتان أو قصيرتان جداً (6 أحرف على الأقل).`;
 TXT.split('\n').forEach(l=>{const k=l.indexOf('=>');if(k>0)AR[l.slice(0,k)]=l.slice(k+2)});
-const RX=[[/^Fichiers \((\d+)\)$/,m=>'الملفات ('+m[1]+')'],[/^Statut du compte : (.*)$/,m=>'حالة الحساب : '+(AR[m[1]]||m[1])],[/^Page (\d+)$/,m=>'الصفحة '+m[1]],[/^(\d+) fichier\(s\) enregistré\(s\)$/,m=>m[1]+' ملف(ات) محفوظة'],[/^(\d+) demande\(s\) traitée\(s\)$/,m=>'تمت معالجة '+m[1]+' طلب(ات)'],[/^(.*) · niveau principal : (.*)$/,m=>m[1]+' · المستوى الرئيسي : '+m[2]],[/^Échec de l'envoi : (.*)$/,m=>'فشل الرفع : '+m[1]],[/^Confirmer \((\d+)\)$/,m=>'تأكيد ('+m[1]+')'],[/^(.*) \(([\d.]+) Mo\)$/,m=>m[1]+' ('+m[2]+' ميغا)'],[/^Supprimer (.*)$/,m=>null]].filter(x=>x[1]({1:'',2:''})!==null);
+const RX=[[/^Fichiers \((\d+)\)$/,m=>'الملفات ('+m[1]+')'],[/^Statut du compte : (.*)$/,m=>'حالة الحساب : '+(AR[m[1]]||m[1])],[/^Page (\d+)$/,m=>'الصفحة '+m[1]],[/^(\d+) fichier\(s\) enregistré\(s\)$/,m=>m[1]+' ملف(ات) محفوظة'],[/^(\d+) demande\(s\) traitée\(s\)$/,m=>'تمت معالجة '+m[1]+' طلب(ات)'],[/^(.*) · niveau principal : (.*)$/,m=>m[1]+' · المستوى الرئيسي : '+m[2]],[/^Échec de l'envoi : (.*)$/,m=>'فشل الرفع : '+m[1]],[/^Erreur : (.*)$/,m=>'خطأ : '+m[1]],[/^Confirmer \((\d+)\)$/,m=>'تأكيد ('+m[1]+')'],[/^(.*) \(([\d.]+) Mo\)$/,m=>m[1]+' ('+m[2]+' ميغا)'],[/^Supprimer (.*)$/,m=>null]].filter(x=>x[1]({1:'',2:''})!==null);
 const tl=t=>{if(Object.prototype.hasOwnProperty.call(AR,t))return AR[t];for(const[re,f]of RX){const m=t.match(re);if(m)return f(m)}return null};
 function applyLang(r){if(!r){applyLang($('#nav'));applyLang($('#app'));return}
  const ar=lang=='ar';if(['app','cm','pv'].includes(r.id))r.dir=ar?'rtl':'ltr';if(!ar)return;
