@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 <header><b>Maths4all</b><span id="who">Mathématiques · Lycée</span><span id="nav"></span></header>
 <main id="app"><div class="card mu">Chargement… / جارٍ التحميل</div></main>
 <script>
+/* >>> Remplacez par les valeurs de Supabase > Project Settings > API (Project URL + anon public key) <<< */
 const SB_URL='https://drgpipxjlmcerxtprept.supabase.co',SB_KEY='sb_publishable_mqZdBjg7idX0S1xWgDVtcQ_Od77FPNt';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const L=['Tronc Commun Scientifique','1BAC Sciences Expérimentales','1BAC Sciences Mathématiques','1BAC Sciences Économiques','2BAC Sciences Expérimentales (PC/SVT)','2BAC Sciences Mathématiques (A/B)','2BAC Sciences Économiques'];
@@ -39,14 +40,15 @@ const S=[['lecons','Leçons'],['exercices','Exercices'],['devoirs','Devoirs & Ex
 const ST={pending:['En attente','حسابك قيد المراجعة من طرف الأستاذ.'],approved:['Approuvé',''],rejected:['Refusé','تم رفض طلبك.'],suspended:['Suspendu','حسابك موقوف مؤقتاً.']};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opts=(a,v)=>a.map(x=>{const k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return `<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`}).join('');
-let P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='req',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
+let pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='req',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
 const em=m=>m.toLowerCase()+'@maths4all.app',isT=()=>P&&P.role==='teacher';
 async function init(){
- if(SB_URL.startsWith('COLLER')||SB_KEY.startsWith('COLLER')){$('#app').innerHTML='<div class="card err">Configurez SB_URL et SB_KEY dans index.html.</div>';return}
+ if(SB_URL.startsWith('COLLER')){$('#app').innerHTML='<div class="card err">Configurez SB_URL et SB_KEY dans index.html.</div>';return}
  const{data:{session}}=await sb.auth.getSession();if(session)await load();render()}
 async function load(){
  const{data:{user}}=await sb.auth.getUser();if(!user){P=null;return}
  P=(await sb.from('profiles').select('*').eq('id',user.id).single()).data;if(!P)return;
+ if(isT()&&!window._m){mode='teacher';window._m=1}
  if(isT()){studs=(await sb.from('profiles').select('*').eq('role','student').order('created_at')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[]}
  else if(P.status==='approved'){files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[];uf={};((await sb.from('user_files').select('*')).data||[]).forEach(r=>uf[r.file_id]=r)}}
 async function go(){await load();render()}
@@ -59,7 +61,7 @@ async function out(){await sb.auth.signOut();P=null;files=[];render()}
 /* AUTH */
 function authView(){return reg?`<div class="card" style="max-width:420px;margin:auto"><h2>Inscription</h2><p class="ar">طلب التسجيل يخضع لموافقة الأستاذ</p><label>Code Massar</label><input id="rm"><label>Mot de passe (6 min)</label><input id="rp" type="password"><label>Confirmer</label><input id="rp2" type="password"><label>Niveau</label><select id="rl">${opts(L)}</select><p class="err">${esc(msg)}</p><div class="row"><button class="p" onclick="register()">Envoyer la demande</button><button onclick="reg=false;msg='';render()">Retour</button></div></div>`
 :`<div class="card" style="max-width:420px;margin:auto"><h2>Connexion</h2><p class="ar">تسجيل الدخول برمز مسار</p><label>Code Massar</label><input id="lm"><label>Mot de passe</label><input id="lp" type="password"><p class="err">${esc(msg)}</p><div class="row"><button class="p" onclick="login()">Se connecter</button><button onclick="reg=true;msg='';render()">Première visite ? S'inscrire</button></div></div>`}
-async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#lm').value.trim()),password:$('#lp').value});if(error){msg='Identifiants incorrects. / بيانات غير صحيحة.';return render()}msg='';go()}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:em($('#lm').value.trim()),password:$('#lp').value});if(error){msg=error.message.includes('Invalid login')?'Identifiants incorrects. / بيانات غير صحيحة.':'Erreur : '+error.message;return render()}msg='';await go();if(!P){msg='Profil introuvable (voir script de réparation SQL). / لا يوجد ملف شخصي لهذا الحساب.';await sb.auth.signOut();render()}}
 async function register(){
  const m=$('#rm').value.trim().toUpperCase(),p=$('#rp').value;
  if(!/^[A-Z0-9]{6,15}$/.test(m)){msg='Code Massar invalide.';return render()}
@@ -71,10 +73,10 @@ async function register(){
 function studentView(){
  if(!P)return'';
  if(P.status!=='approved'){const t=ST[P.status];return `<div class="card"><h2>Statut du compte : ${t[0]}</h2><p class="ar">${t[1]}</p>${P.note?`<p>Motif : ${esc(P.note)}</p>`:''}<button onclick="go()">Actualiser</button></div>`}
- const mineF=files.filter(f=>f.status==='pub'&&f.level===P.level);
+ const lv=isT()?(pl||P.level):P.level,mineF=files.filter(f=>f.status==='pub'&&f.level===lv);
  const list=(sec=='fav'?mineF.filter(f=>uf[f.id]?.fav):mineF.filter(f=>f.section===sec)).filter(f=>(!fsem||f.sem===fsem)&&(!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(!!b.pin-!!a.pin)||new Date(b.created_at)-new Date(a.created_at));
  const nw=f=>Date.now()-new Date(f.created_at)<7*864e5&&!uf[f.id]?.seen;
- return `<div class="card"><b>${esc(P.level)}</b></div><div class="row tabs">${S.map(x=>`<button class="${x[0]==sec?'on':''}" onclick="sec='${x[0]}';render()">${x[1]}</button>`).join('')}<button class="${sec=='fav'?'on':''}" onclick="sec='fav';render()">★ Favoris</button></div>
+ return `<div class="card">${isT()?`<label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select>`:`<b>${esc(P.level)}</b>`}</div><div class="row tabs">${S.map(x=>`<button class="${x[0]==sec?'on':''}" onclick="sec='${x[0]}';render()">${x[1]}</button>`).join('')}<button class="${sec=='fav'?'on':''}" onclick="sec='fav';render()">★ Favoris</button></div>
  <div class="row" style="margin:10px 0"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div>
  <div class="grid">${list.map(f=>`<div class="card"><b>${f.pin?'📌 ':''}${esc(f.title)}</b>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}<div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div><p class="mu">${esc(f.description||'')}</p>${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener">Ressource liée</a><br>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button></div></div>`).join('')||'<p class="mu">Aucun fichier.</p>'}</div>`}
 async function setUf(id,o){uf[id]={...(uf[id]||{}),...o};await sb.from('user_files').upsert({user_id:P.id,file_id:id,...uf[id]})}
