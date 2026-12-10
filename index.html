@@ -8,6 +8,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maths4all"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{color-scheme:light;--bg:#FFFFFF;--card:#fff;--tx:#0B2545;--mu:#5B7083;--pr:#1B4B8F;--pr2:#0B2545;--bd:#DCE6EC;--soft:#E8EEF7;--ok:#168a5b;--ko:#c0392b;--sh:0 1px 2px #0b254510,0 8px 24px #0b254510;--r:16px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Inter,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -92,7 +97,7 @@ async function load(){
 async function go(){await load();render()}
 function render(){
  if(pdf)return;
- $('#nav').innerHTML=`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
+ $('#nav').innerHTML=(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
  $('#who').textContent=P?(isT()?'Professeur':(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
  $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang()}
 async function out(){await sb.auth.signOut();P=null;files=[];render()}
@@ -212,6 +217,17 @@ function banner(l){if(isT())return'';let t=0;try{t=+(localStorage.getItem('m4a_l
  return n?`<div class="card">🔔 ${n} nouvelle(s) ressource(s) · <span class="ar">${n} موارد جديدة</span> <button onclick="mark();render()">OK</button></div>`:''}
 function wmSet(){const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='160'><text x='20' y='90' font-size='22' font-family='sans-serif' fill='#666' transform='rotate(-25 150 80)'>Maths4all · ${P.massar}</text></svg>`;$('#wm').style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")'}
 function exportCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Code Massar','Nom','Niveau','Statut']].concat(studs.map(s=>[s.massar,s.full_name,s.level,s.status]));const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='eleves-maths4all.csv';a.click()}
+/* PWA */
+let dip=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+const canInstall=()=>!standalone()&&(!!dip||isIOS());
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;render()});
+addEventListener('appinstalled',()=>{dip=null;render()});
+async function install(){
+ if(dip){dip.prompt();await dip.userChoice;dip=null;render();return}
+ ask("<b>Installer Maths4all</b><br><br>Dans Safari : touchez <b>Partager</b> (carré avec flèche), puis <b>Sur l'écran d'accueil</b>.<br><span class=\"ar\">في سفاري: اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</span>",'OK',null)}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 init();
 </script>
 </body>
