@@ -1,11 +1,22 @@
-// Maths4all service worker : réseau d'abord (toujours à jour) + notifications push + pastille sur l'icône.
-// Les requêtes vers Supabase et les PDF (autres origines) ne sont jamais interceptées ni mises en cache.
-const C='m4a-v2',A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
+// Maths4all service worker : réseau d'abord (toujours à jour), cache de secours pour l'application,
+// notifications push, pastille sur l'icône et bibliothèques nécessaires au mode hors ligne.
+// Les requêtes vers Supabase et les PDF ne sont jamais interceptées ni mises en cache ici.
+const C='m4a-v3',A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CDN=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(async c=>{
+  await c.addAll(A);
+  await Promise.all(CDN.map(u=>fetch(u,{mode:'no-cors'}).then(r=>c.put(u,r)).catch(()=>{})));
+}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(e.request.method!=='GET')return;
+  const url=e.request.url;
+  if(CDN.includes(url)){
+    // versions épinglées : cache d'abord
+    e.respondWith(caches.match(url).then(m=>m||fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(url,cp));return r})));
+    return;
+  }
+  if(new URL(url).origin!==location.origin)return;
   e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r})
     .catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))));
 });
