@@ -98,6 +98,16 @@ main.wide{max-width:1240px}.ft{text-align:center;color:var(--mu);font-size:12px;
 .drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.drop{border:2px dashed var(--bd);border-radius:14px;padding:18px 10px;text-align:center;color:var(--mu);font-weight:500;transition:.15s}.drop.ov{border-color:var(--pr);background:var(--soft);color:var(--pr)}
 tr[draggable=true]{cursor:grab}
 @media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:26px}.hero h1{font-size:24px}.panel{padding:24px 20px}main{padding:12px}button,input,select{min-height:42px}}
+.ann{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#FFF6E8,#FDECEF);border:1px solid #F3D9B1;border-radius:var(--r);padding:14px;margin-bottom:12px}.ann.pin{border-color:#E0902F;box-shadow:0 0 0 2px #E0902F33}.ann .ai{color:#E0902F;flex:none}.ann p{margin:4px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.chips button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.nb{position:relative}.nb em,.cv em{font-style:normal;background:var(--ko);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}.nb em{position:absolute;top:-6px;right:-6px}
+.nt{display:flex;gap:10px;padding:10px;border-radius:12px;cursor:pointer;align-items:flex-start}.nt.new,.nt:hover{background:var(--soft)}.nt>span{color:var(--pr);flex:none}
+.thread{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.bub{max-width:85%;padding:8px 12px;border-radius:14px;background:var(--soft);align-self:flex-start;white-space:pre-wrap;word-break:break-word}.bub.me{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;align-self:flex-end}.bub small{display:block;opacity:.7;font-size:11px;margin-top:2px}
+.msgs{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}.cv{padding:10px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px}.cv .mu{grid-column:1/-1}.cv.on,.cv:hover{background:var(--soft)}
+.np{padding:10px;border-top:1px solid var(--bd);background:var(--card)}.np textarea{width:100%;min-height:84px}
+.mb textarea{width:100%}.side{overflow-x:auto}
+.side button:nth-child(5) span{color:#D6457A}.side button:nth-child(6) span{color:#1E9E6A}.side button:nth-child(7) span{color:#6B5BD6}.side button:nth-child(8) span{color:#1B4B8F}
+@media(max-width:760px){.msgs{grid-template-columns:1fr}.side button{flex:1 0 62px}}
 @media print{body{display:none}}
 </style>
 </head>
@@ -114,7 +124,7 @@ const S=[['lecons','Leçons'],['exercices','Exercices'],['devoirs','Devoirs & Ex
 const ST={pending:['En attente','حسابك قيد المراجعة من طرف الأستاذ.'],approved:['Approuvé',''],rejected:['Refusé','تم رفض طلبك.'],suspended:['Suspendu','حسابك موقوف مؤقتاً.']};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opts=(a,v)=>a.map(x=>{const k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return `<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`}).join('');
-let fls=[],secs=[],pvz={z:1,apply:null},inv=false,rf={},act=[],afl='',files0=[],sx=[],xo=[],cl=null,lvs=[],lang=(()=>{try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return'fr'}})(),codes=[],LV=[],pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='st',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
+let ann=[],fold=[],msgs=[],up=null,ffd='',mtc=null,fls=[],secs=[],pvz={z:1,apply:null},inv=false,rf={},act=[],afl='',files0=[],sx=[],xo=[],cl=null,lvs=[],lang=(()=>{try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return'fr'}})(),codes=[],LV=[],pl=null,P=null,files=[],uf={},studs=[],sec='lecons',q='',fsem='',tab='st',msg='',reg=false,draft=null,file0=null,sel=new Set(),delId=null,mode='student',pdf=null,tmr;
 const em=m=>m.toLowerCase()+'@maths4all.app',isT=()=>P&&P.role==='teacher';
 async function init(){
  if(SB_URL.startsWith('COLLER')){$('#app').innerHTML='<div class="card err">Configurez SB_URL et SB_KEY dans index.html.</div>';return}
@@ -124,12 +134,12 @@ async function load(){
  P=(await sb.from('profiles').select('*').eq('id',user.id).single()).data;if(!P)return;
  if(isT()&&!window._m){mode='teacher';window._m=1}
  if(!isT()&&(await sb.rpc('session_ok')).data===false){await kick();return}
- if(isT()){await loadLv();act=await all('activity',true);fls=await all('file_levels');secs=await all('sections');codes=(await sb.from('level_codes').select('*')).data||[];sx=(await sb.from('student_levels').select('*')).data||[];studs=(await sb.from('profiles').select('*').eq('role','student').order('created_at')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[]}
- else if(P.status==='approved'){sx=(await sb.from('student_levels').select('*')).data||[];fls=(await sb.from('file_levels').select('*')).data||[];secs=(await sb.from('sections').select('*').order('position')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[];uf={};((await sb.from('user_files').select('*')).data||[]).forEach(r=>uf[r.file_id]=r)}}
+ if(isT()){await loadLv();act=await all('activity',true);fls=await all('file_levels');secs=await all('sections');ann=await all('announcements');msgs=(await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(1000)).data||[];codes=(await sb.from('level_codes').select('*')).data||[];sx=(await sb.from('student_levels').select('*')).data||[];studs=(await sb.from('profiles').select('*').eq('role','student').order('created_at')).data||[];files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[]}
+ else if(P.status==='approved'){sx=(await sb.from('student_levels').select('*')).data||[];fls=(await sb.from('file_levels').select('*')).data||[];secs=(await sb.from('sections').select('*').order('position')).data||[];ann=(await sb.from('announcements').select('*')).data||[];fold=(await sb.from('fav_folders').select('*').order('created_at')).data||[];msgs=(await sb.from('messages').select('*').order('created_at')).data||[];up=(await sb.from('user_prefs').select('*').maybeSingle()).data;if(!up){up={user_id:P.id,notif_seen_at:new Date().toISOString()};await sb.from('user_prefs').upsert(up)}files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[];uf={};((await sb.from('user_files').select('*')).data||[]).forEach(r=>uf[r.file_id]=r)}}
 async function go(){await load();render();syncBadge();ensurePush()}
 function render(){
  if(pdf)return;
- $('#nav').innerHTML=(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('bell',16)}</button> `:'')+(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
+ $('#nav').innerHTML=(P&&!isT()&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
  $('#who').textContent=P?(isT()?(lang=='ar'?'الأستاذ':'Professeur'):(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
  $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang();if(!P&&!reg)setTimeout(focusAuth,0)}
 async function kick(){await sb.auth.signOut();if(pdf){pdf.remove();pdf=null}P=null;files=[];msg='Session ouverte sur un autre appareil. Reconnectez-vous.';await loadLv()}
@@ -165,21 +175,22 @@ function studentView(){
  lvs=isT()?L:[P.level].concat(sx.map(x=>x.level));const lv=isT()?(pl||P.level):(lvs.includes(cl)?cl:P.level),mineF=placed().filter(f=>f.status==='pub'&&f.level===lv);
  if(!SS(lv).concat([['fav']]).some(x=>x[0]==sec))sec='lecons';
  const cnt=k=>k=='fav'?mineF.filter(f=>uf[f.id]?.fav).length:mineF.filter(f=>f.section===k).length;
- const list=(sec=='fav'?mineF.filter(f=>uf[f.id]?.fav):mineF.filter(f=>f.section===sec)).filter(f=>(!fsem||f.sem===fsem)&&(!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(!!b.pin-!!a.pin)||new Date(b.created_at)-new Date(a.created_at));
+ const list=(sec=='fav'?mineF.filter(f=>uf[f.id]?.fav&&(!ffd||uf[f.id].folder_id===ffd)):mineF.filter(f=>f.section===sec)).filter(f=>(!fsem||f.sem===fsem)&&(!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(!!b.pin-!!a.pin)||new Date(b.created_at)-new Date(a.created_at));
  const nw=f=>Date.now()-new Date(f.created_at)<7*864e5&&!uf[f.id]?.seen;
  const TI={lecons:'book',exercices:'pencil',devoirs:'filetext',autres:'paperclip',fav:'star'},nm=(P.full_name||P.massar).split(' ')[0];
- return banner(mineF)+cont()+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
- <div class="tiles">${SS(lv).concat([['fav','Favoris']]).map(x=>`<button class="tile s-${x[0]} ${x[0]==sec?'on':''}"${DEFD.includes(x[0])||x[0]=='fav'?'':` style="--sc:${cc(x[0])}"`} onclick="sec='${x[0]}';render()"><span class="ti">${ic(TI[x[0]]||'folder',20)}</span><span>${x[1]}</span><small>${cnt(x[0])}</small></button>`).join('')}</div>
- <div class="tool"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div>
- <div class="grid">${list.map(f=>`<div class="fc s-${f.section}"${DEFD.includes(f.section)?'':` style="--sc:${cc(f.section)}"`}><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button></div></div>`).join('')}</div>${list.length?'':'<div class="empty">'+ILL.empty+'Aucun fichier.</div>'}`}
+ return cont()+annCards(lv,sec)+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
+ <div class="tiles">${SS(lv).concat([['fav','Mes favoris']]).map(x=>`<button class="tile s-${x[0]} ${x[0]==sec?'on':''}"${DEFD.includes(x[0])||x[0]=='fav'?'':` style="--sc:${cc(x[0])}"`} onclick="sec='${x[0]}';render()"><span class="ti">${ic(TI[x[0]]||'folder',20)}</span><span>${x[1]}</span><small>${cnt(x[0])}</small></button>`).join('')}</div>
+ ${sec=='fav'?favChips():''}<div class="tool"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div>
+ <div class="grid">${list.map(f=>`<div class="fc s-${f.section}"${DEFD.includes(f.section)?'':` style="--sc:${cc(f.section)}"`}><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}${uf[f.id]?.note?`<div class="mu">${ic('pencil',12)} ${esc(uf[f.id].note.slice(0,70))}</div>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button></div>${sec=='fav'&&fold.length?`<select onchange="mvFav('${f.id}',this.value)"><option value="">— Dossier —</option>${fold.map(d=>`<option value="${d.id}" ${uf[f.id]?.folder_id===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>${list.length?'':'<div class="empty">'+ILL.empty+'Aucun fichier.</div>'}`}
 async function setUf(id,o,t){uf[id]={...(uf[id]||{}),...o};if(t)uf[id].updated_at=new Date().toISOString();syncBadge();await sb.from('user_files').upsert({user_id:P.id,file_id:id,...uf[id]})}
-async function fav(id){await setUf(id,{fav:!uf[id]?.fav});render()}
+async function fav(id){await setUf(id,{fav:!uf[id]?.fav,folder_id:uf[id]?.fav?null:(uf[id]?.folder_id||null)});render()}
 async function openPdf(id){
  const f=files.find(x=>x.id===id);
- if(!uf[id]?.seen)sb.rpc('inc_views',{fid:id});setUf(id,{seen:true},true);if(!isT())sb.rpc('log_open',{fid:id});
+ if(!uf[id]?.seen)sb.rpc('inc_views',{fid:id}).then(r=>{if(r.error)console.warn(r.error)});setUf(id,{seen:true},true);if(!isT())sb.rpc('log_open',{fid:id}).then(r=>{if(r.error)console.warn(r.error)});
  pdf=document.createElement('div');pdf.id='pv';
- pdf.innerHTML=`<div class="bar"><button id="cl">✕</button><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.title)}</b><button id="zo">−</button><button id="zi">+</button><input id="gp" type="number" min="1" style="width:70px" placeholder="Page"><button id="go">Aller</button></div><div id="pg">Chargement…</div><div id="wm"></div>`;
- document.body.appendChild(pdf);wmSet();applyLang(pdf);pdf.oncontextmenu=e=>e.preventDefault();$('#cl').onclick=()=>{pdf.remove();pdf=null;render()};pvz={z:1,apply:null};$('#zi').onclick=()=>{pvz.z=Math.min(3,pvz.z+.25);pvz.apply&&pvz.apply()};$('#zo').onclick=()=>{pvz.z=Math.max(.5,pvz.z-.25);pvz.apply&&pvz.apply()};window.onresize=()=>{if(pdf&&pvz.apply)pvz.apply()};
+ pdf.innerHTML=`<div class="bar"><button id="cl">✕</button><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.title)}</b><button id="nt">${ic('pencil',16)} Note</button><button id="zo">−</button><button id="zi">+</button><input id="gp" type="number" min="1" style="width:70px" placeholder="Page"><button id="go">Aller</button></div><div id="pg">Chargement…</div><div id="np" class="np" hidden><textarea id="nta" maxlength="5000" placeholder="Ma note personnelle (visible par moi seul)"></textarea><div class="row" style="margin-top:6px"><button class="p" id="nsv">Enregistrer</button></div></div><div id="wm"></div>`;
+ document.body.appendChild(pdf);wmSet();applyLang(pdf);pdf.oncontextmenu=e=>e.preventDefault();$('#cl').onclick=()=>{pdf.remove();pdf=null;render()};$('#nt').onclick=()=>{const p=$('#np');p.hidden=!p.hidden;if(!p.hidden){$('#nta').value=uf[id]?.note||'';$('#nta').focus()}};$('#nsv').onclick=async()=>{await setUf(id,{note:$('#nta').value.trim()||null});toast('Note enregistrée')};
+ pvz={z:1,apply:null};$('#zi').onclick=()=>{pvz.z=Math.min(3,pvz.z+.25);pvz.apply&&pvz.apply()};$('#zo').onclick=()=>{pvz.z=Math.max(.5,pvz.z-.25);pvz.apply&&pvz.apply()};window.onresize=()=>{if(pdf&&pvz.apply)pvz.apply()};
  try{
   const{data,error}=await sb.storage.from('pdfs').download(f.path);if(error)throw error;
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -207,8 +218,8 @@ const PUB=()=>LV.length?LV.filter(x=>!x.is_private).map(x=>x.name):L;
 const nm=id=>{const s=studs.find(x=>x.id===id);return s&&s.full_name?' · '+esc(s.full_name):''};
 function teacherView(){
  const pend=studs.filter(s=>s.status==='pending').length;
- const T=[['st','layout','Tableau de bord'],['req','inbox','Demandes'],['res','book','Ressources'],['acc','users','Élèves'],['act','activity','Activité'],['lv','tag','Niveaux']];
- return `<div class="tv"><nav class="side">${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';render()"><span>${ic(t[1],20)}</span><b>${t[2]}</b>${t[0]=='req'&&pend?`<em>${pend}</em>`:''}</button>`).join('')}</nav><section class="tc">${{st:stV,req:reqV,res:resV,acc:accV,act:actV,lv:lvV}[tab]()}</section></div>`}
+ const T=[['st','layout','Tableau de bord'],['req','inbox','Demandes'],['res','book','Ressources'],['acc','users','Élèves'],['ann','megaphone','Annonces'],['msg','mail','Messages'],['act','bar','Rapports'],['lv','tag','Niveaux']];
+ return `<div class="tv"><nav class="side">${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';render()"><span>${ic(t[1],20)}</span><b>${t[2]}</b>${t[0]=='req'&&pend?`<em>${pend}</em>`:''}${t[0]=='msg'&&unm()?`<em>${unm()}</em>`:''}</button>`).join('')}</nav><section class="tc">${{st:stV,req:reqV,res:resV,acc:accV,ann:annV,msg:msgV,act:rptV,lv:lvV}[tab]()}</section></div>`}
 async function upd(ids,o){const r=await sb.from('profiles').update(o).in('id',ids);toast(r.error?r.error.message:'Enregistré',!!r.error);await go()}
 /* Dashboard */
 function stV(){
@@ -267,7 +278,7 @@ async function saveF(id){const r=await sb.from('files').update({title:$('#et').v
 const SB={approved:['Approuvé',''],rejected:['Refusé','r'],suspended:['Suspendu','s']};
 function accV(){
  const a=studs.filter(s=>s.status!='pending'&&(!tlv||s.level===tlv)&&(!tst||s.status===tst)&&(!tsq||(s.massar+' '+(s.full_name||'')).toLowerCase().includes(tsq.toLowerCase())));
- return `<h2 class="ph">Élèves <span class="b">${a.length}</span></h2><div class="card"><div class="fb"><input placeholder="Rechercher (nom ou Massar)…" value="${esc(tsq)}" onchange="tsq=this.value;render()"><select onchange="tlv=this.value;render()">${opts([['','Tous niveaux']].concat(L),tlv)}</select><select onchange="tst=this.value;render()">${opts([['','Tous statuts'],['approved','Approuvés'],['suspended','Suspendus'],['rejected','Refusés']],tst)}</select><button onclick="exportCsv()">⬇ CSV</button></div><div class="w"><table><tr><th>Massar</th><th>Nom</th><th>Niveau</th><th>Statut</th><th>Dernière activité</th><th></th></tr>${a.map(s=>`<tr><td>${esc(s.massar)}</td><td>${esc(s.full_name||'—')}</td><td><select onchange="upd(['${s.id}'],{level:this.value})">${opts(L,s.level)}</select>${xt(s.id)}</td><td><span class="st ${SB[s.status][1]}">${SB[s.status][0]}</span></td><td>${la(s.id)}</td><td style="white-space:nowrap"><button onclick="editS('${s.id}')">✎</button> <button onclick="editX('${s.id}')" title="Niveaux supplémentaires">➕</button> <button onclick="upd(['${s.id}'],{status:'${s.status=='suspended'?'approved':'suspended'}'})">${s.status=='suspended'?'Réactiver':'Suspendre'}</button> <button onclick="resetPw('${s.id}','${esc(s.massar)}')">🔑</button> <button class="d" onclick="delSt('${s.id}','${esc(s.massar)}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=6><div class="empty">'+ILL.empty+'Aucun élève.</div></td></tr>'}</table></div></div>`}
+ return `<h2 class="ph">Élèves <span class="b">${a.length}</span></h2><div class="card"><div class="fb"><input placeholder="Rechercher (nom ou Massar)…" value="${esc(tsq)}" onchange="tsq=this.value;render()"><select onchange="tlv=this.value;render()">${opts([['','Tous niveaux']].concat(L),tlv)}</select><select onchange="tst=this.value;render()">${opts([['','Tous statuts'],['approved','Approuvés'],['suspended','Suspendus'],['rejected','Refusés']],tst)}</select><button onclick="exportCsv()">⬇ CSV</button></div><div class="w"><table><tr><th>Massar</th><th>Nom</th><th>Niveau</th><th>Statut</th><th>Dernière activité</th><th></th></tr>${a.map(s=>`<tr><td>${esc(s.massar)}</td><td>${esc(s.full_name||'—')}</td><td><select onchange="upd(['${s.id}'],{level:this.value})">${opts(L,s.level)}</select>${xt(s.id)}</td><td><span class="st ${SB[s.status][1]}">${SB[s.status][0]}</span></td><td>${la(s.id)}</td><td style="white-space:nowrap"><button onclick="editS('${s.id}')">✎</button> <button onclick="tab='msg';mtc='${s.id}';render()" title="Message">✉</button> <button onclick="editX('${s.id}')" title="Niveaux supplémentaires">➕</button> <button onclick="upd(['${s.id}'],{status:'${s.status=='suspended'?'approved':'suspended'}'})">${s.status=='suspended'?'Réactiver':'Suspendre'}</button> <button onclick="resetPw('${s.id}','${esc(s.massar)}')">🔑</button> <button class="d" onclick="delSt('${s.id}','${esc(s.massar)}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=6><div class="empty">'+ILL.empty+'Aucun élève.</div></td></tr>'}</table></div></div>`}
 const xt=id=>{const e=sx.filter(x=>x.user_id===id).map(x=>x.level);return e.length?`<div class="mu">+ ${e.map(esc).join(', ')}</div>`:''};
 function editX(id){const s=studs.find(x=>x.id===id),cur=sx.filter(x=>x.user_id===id).map(x=>x.level);xo=L.filter(l=>l!==s.level);const d=document.createElement('div');d.id='cm';
  d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Niveaux supplémentaires</h3><p class="mu">${esc(s.massar)}${nm(id)} · niveau principal : ${esc(s.level)}</p>${xo.map((l,i)=>`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="x_${i}" style="width:auto" ${cur.includes(l)?'checked':''}> ${esc(l)}</label>`).join('')||'<p class="mu">Aucun autre niveau.</p>'}<div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="saveX('${id}')">Enregistrer</button></div></div>`;mod(d)}
@@ -302,7 +313,7 @@ const sname=k=>{const d=S.find(x=>x[0]==k);if(d)return d[1];const c=secs.find(x=
 const xl=id=>{const e=fls.filter(a=>a.file_id===id).map(a=>a.level);return e.length?`<div class="mu">+ ${e.map(esc).join(', ')}</div>`:''};
 const lvF=f=>[f.level].concat(fls.filter(a=>a.file_id===f.id).map(a=>a.level));
 const okSec=(l,k)=>DEFD.includes(k)||secs.some(x=>x.id===k&&x.level===l);
-const IC={folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',filetext:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',layout:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',play:'<polygon points="5 3 19 12 5 21 5 3"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'};
+const IC={megaphone:'<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',mail:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',bar:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',filetext:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',layout:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',play:'<polygon points="5 3 19 12 5 21 5 3"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'};
 const ic=(n,z)=>`<svg class="i" viewBox="0 0 24 24" width="${z||20}" height="${z||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
 const ILL={empty:'<svg class="ill" viewBox="0 0 120 90" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a6 6 0 0 1 6-6h22l8 9h42a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="var(--soft)" stroke="var(--pr)"/><path d="M12 38h96" stroke="var(--pr)" opacity=".4"/><path d="M30 58h24M30 67h14" stroke="var(--pr)" opacity=".5"/><circle cx="84" cy="58" r="12" fill="#fff" stroke="var(--pr2)"/><path d="m93 67 9 9" stroke="var(--pr2)"/></svg>',
 hero:'<svg class="ill" viewBox="0 0 260 130" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g opacity=".25" stroke-width="1"><path d="M20 20v95M20 115h230M20 75h230M20 35h230M80 20v95M140 20v95M200 20v95"/></g><path d="M20 100C60 100 70 30 120 40S190 110 245 25" stroke-width="3"/><circle cx="120" cy="40" r="5" fill="#fff"/><circle cx="245" cy="25" r="5" fill="#fff"/><path d="M196 78h26M209 65v26" opacity=".6" stroke-width="2"/></svg>'};
@@ -424,6 +435,57 @@ Code d'invitation invalide.=>رمز الدعوة غير صحيح.
 J'ai un code d'invitation=>لدي رمز دعوة
 Annuler le code=>إلغاء الرمز
 Code d'invitation=>رمز الدعوة
+Annonces=>الإعلانات
+Nouvelle annonce=>إعلان جديد
+Titre=>العنوان
+Message (facultatif)=>الرسالة (اختياري)
+Tous les niveaux=>كل المستويات
+Toutes les sections=>كل الأقسام
+Expire le=>ينتهي في
+Destinataires=>المستهدفون
+Expiration=>الانتهاء
+Expiré=>منتهي
+Annonce=>إعلان
+Tous=>الكل
+Publier=>نشر
+Aucune annonce.=>لا توجد إعلانات.
+Annonce publiée=>تم نشر الإعلان
+Annonce supprimée=>تم حذف الإعلان
+Titre requis.=>العنوان مطلوب.
+Supprimer l'annonce=>حذف الإعلان
+Messages=>الرسائل
+Aucun message.=>لا توجد رسائل.
+Aucun message pour le moment.=>لا توجد رسائل حالياً.
+Message à l'enseignant=>رسالة إلى الأستاذ
+Écrivez votre message…=>اكتب رسالتك…
+Écrivez votre réponse…=>اكتب ردك…
+Envoyer=>إرسال
+Répondre=>رد
+Message envoyé=>تم إرسال الرسالة
+Rapports=>التقارير
+Ressources les plus consultées=>الموارد الأكثر معاينة
+Ressources importantes (épinglées)=>الموارد المهمة (المثبَّتة)
+Aucune ressource épinglée.=>لا توجد موارد مثبَّتة.
+⬇ Exporter les non-lecteurs (CSV)=>⬇ تصدير من لم يطلع (CSV)
+Notifications=>الإشعارات
+Aucune notification.=>لا توجد إشعارات.
+Nouvelle leçon=>درس جديد
+Nouveaux exercices=>تمارين جديدة
+Nouveau devoir / examen=>فرض / امتحان جديد
+Nouvelle ressource=>مورد جديد
+Nouveau fichier=>ملف جديد
+Réponse du professeur=>رد الأستاذ
+Mes favoris=>مواردي المفضلة
++ Dossier=>+ مجلد
+Nouveau dossier=>مجلد جديد
+Nom du dossier=>اسم المجلد
+Renommer=>إعادة تسمية
+Supprimer le dossier=>حذف المجلد
+— Dossier —=>— مجلد —
+Supprimer ce dossier ? Les fichiers restent dans vos favoris.=>حذف هذا المجلد؟ تبقى الملفات في مفضلتك.
+Note=>ملاحظة
+Ma note personnelle (visible par moi seul)=>ملاحظتي الشخصية (لا يراها غيري)
+Note enregistrée=>تم حفظ الملاحظة
 Niveaux et sections=>المستويات والأقسام
 Glisser-déposer=>السحب والإفلات
 Déposez des PDF sur un niveau pour les y ajouter, ou glissez un fichier de la liste sur un niveau pour l'y partager.=>أفلت ملفات PDF على مستوى لإضافتها إليه، أو اسحب ملفاً من القائمة إلى مستوى لمشاركته معه.
@@ -491,6 +553,69 @@ addEventListener('appinstalled',()=>{dip=null;render()});
 async function install(){
  if(dip){dip.prompt();await dip.userChoice;dip=null;render();return}
  ask("<b>Installer Maths4all</b><br><br>Dans Safari : touchez <b>Partager</b> (carré avec flèche), puis <b>Sur l'écran d'accueil</b>.<br><span class=\"ar\">في سفاري: اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</span>",'OK',null)}
+
+/* ===== v4 : annonces, notifications, favoris, messages, rapports ===== */
+const annOn=a=>!a.expires_at||new Date(a.expires_at)>new Date();
+const unm=()=>msgs.filter(m=>m.sender==='student'&&!m.read_by_teacher).length;
+const unreadMsgs=()=>msgs.filter(m=>m.sender==='teacher'&&!m.read_by_student).length;
+function annCards(lv,sc){const l=ann.filter(a=>annOn(a)&&(!a.level||a.level===lv)&&(!a.section||a.section===sc)).sort((a,b)=>(!!b.pinned-!!a.pinned)||new Date(b.created_at)-new Date(a.created_at));
+ return l.map(a=>`<div class="ann ${a.pinned?'pin':''}"><span class="ai">${ic('megaphone',20)}</span><div><b>${a.pinned?'📌 ':''}${esc(a.title)}</b>${a.body?`<p>${esc(a.body)}</p>`:''}<small class="mu">${new Date(a.created_at).toLocaleDateString('fr')}${a.expires_at?' → '+new Date(a.expires_at).toLocaleDateString('fr'):''}</small></div></div>`).join('')}
+/* notifications intégrées */
+const NL={lecons:'Nouvelle leçon',exercices:'Nouveaux exercices',devoirs:'Nouveau devoir / examen',autres:'Nouvelle ressource'};
+function feed(){const lim=Date.now()-45*864e5,it=[];
+ files.forEach(f=>{if(f.status==='pub'&&new Date(f.created_at)>lim)it.push({t:'f',at:f.created_at,id:f.id,lb:NL[f.section]||'Nouveau fichier',tx:f.title})});
+ ann.forEach(a=>{if(annOn(a))it.push({t:'a',at:a.created_at,id:a.id,lb:'Annonce',tx:a.title})});
+ msgs.filter(m=>m.sender==='teacher').forEach(m=>it.push({t:'m',at:m.created_at,id:m.id,lb:'Réponse du professeur',tx:m.body}));
+ return it.sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,40)}
+const nUnread=()=>{if(!up||isT())return 0;const t=new Date(up.notif_seen_at);return feed().filter(x=>new Date(x.at)>t).length};
+function openNotifs(){const old=$('#cm');if(old)old.remove();const t=new Date(up.notif_seen_at),it=feed(),IK={f:'book',a:'megaphone',m:'mail'},d=document.createElement('div');d.id='cm';
+ d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Notifications</h3>${it.map(x=>`<div class="nt ${new Date(x.at)>t?'new':''}" onclick="ntGo('${x.t}','${x.id}')"><span>${ic(IK[x.t],20)}</span><div><b>${x.lb}</b><div class="mu">${esc(x.tx.slice(0,90))}</div><small class="mu">${new Date(x.at).toLocaleDateString('fr')}</small></div></div>`).join('')||'<p class="mu">Aucune notification.</p>'}<div class="row" style="justify-content:flex-end;margin-top:10px"><button onclick="askClose()">Fermer</button></div></div>`;mod(d);
+ up.notif_seen_at=new Date().toISOString();sb.from('user_prefs').upsert(up).then(()=>{});render()}
+function ntGo(t,id){askClose();if(t=='f')openPdf(id);else if(t=='m')openMsgs()}
+/* favoris : dossiers */
+function favChips(){return `<div class="chips"><button class="${!ffd?'on':''}" onclick="ffd='';render()">Tous</button>${fold.map(d=>`<button class="${ffd===d.id?'on':''}" onclick="ffd='${d.id}';render()">${esc(d.name)}</button>`).join('')}<button class="lk" style="padding:0" onclick="newFold()">+ Dossier</button></div>${ffd?`<div class="row" style="margin-bottom:10px"><button onclick="renFold()">Renommer</button><button class="d" onclick="delFold()">Supprimer le dossier</button></div>`:''}`}
+function foldModal(title,val,fn){const d=document.createElement('div');d.id='cm';d.innerHTML=`<div class="mb"><h3 style="margin-top:0">${title}</h3><input id="fdn" value="${esc(val)}" placeholder="Nom du dossier" maxlength="40"><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="askClose()">Annuler</button><button class="p" onclick="${fn}()">Enregistrer</button></div></div>`;mod(d)}
+const newFold=()=>foldModal('Nouveau dossier','','saveFold'),renFold=()=>foldModal('Renommer',(fold.find(x=>x.id===ffd)||{}).name||'','saveRen');
+async function saveFold(){const n=$('#fdn').value.trim();if(!n)return;askClose();const r=await sb.from('fav_folders').insert({user_id:P.id,name:n}).select().single();if(r.data){fold.push(r.data);ffd=r.data.id}else toast(r.error.message,1);render()}
+async function saveRen(){const n=$('#fdn').value.trim();if(!n)return;askClose();const r=await sb.from('fav_folders').update({name:n}).eq('id',ffd);if(!r.error){const f=fold.find(x=>x.id===ffd);if(f)f.name=n}render()}
+function delFold(){ask('Supprimer ce dossier ? Les fichiers restent dans vos favoris.','Supprimer',async()=>{await sb.from('fav_folders').delete().eq('id',ffd);fold=fold.filter(x=>x.id!==ffd);Object.values(uf).forEach(u=>{if(u.folder_id===ffd)u.folder_id=null});ffd='';render()})}
+async function mvFav(id,v){await setUf(id,{folder_id:v||null});render()}
+/* messages (élève) */
+function openMsgs(){const old=$('#cm');if(old)old.remove();const th=msgs.filter(m=>m.student_id===P.id).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),d=document.createElement('div');d.id='cm';
+ d.innerHTML=`<div class="mb"><h3 style="margin-top:0">Message à l'enseignant</h3><div class="thread" id="th">${th.map(m=>`<div class="bub ${m.sender=='student'?'me':''}"><div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString('fr')}</small></div>`).join('')||'<p class="mu">Aucun message pour le moment.</p>'}</div><textarea id="mtx" rows="3" maxlength="1000" placeholder="Écrivez votre message…"></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button onclick="askClose()">Fermer</button><button class="p" onclick="sendMsg()">Envoyer</button></div></div>`;mod(d);
+ const t=$('#th');if(t)t.scrollTop=t.scrollHeight;
+ if(unreadMsgs()){sb.rpc('mark_messages_read').then(()=>{});msgs.forEach(m=>{if(m.sender==='teacher')m.read_by_student=true});render()}}
+async function sendMsg(){const b=$('#mtx').value.trim();if(!b)return;const r=await sb.from('messages').insert({student_id:P.id,sender:'student',body:b}).select().single();if(r.error)return toast(r.error.message,1);msgs.push(r.data);toast('Message envoyé');sb.functions.invoke('notify',{body:{type:'message'}}).catch(()=>{});openMsgs()}
+/* messages (professeur) */
+function msgV(){const by={};msgs.forEach(m=>{(by[m.student_id]=by[m.student_id]||[]).push(m)});
+ const ids=Object.keys(by);if(mtc&&!by[mtc])ids.unshift(mtc);ids.sort((a,b)=>new Date((by[b]||[{created_at:0}])[0].created_at)-new Date((by[a]||[{created_at:0}])[0].created_at));
+ const who=id=>{const s=studs.find(x=>x.id===id);return s?esc(s.massar)+(s.full_name?' · '+esc(s.full_name):''):'—'};
+ let th='';if(mtc){const l=(by[mtc]||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  th=`<div class="card" style="margin:0"><h3 style="margin-top:0">${who(mtc)}</h3><div class="thread">${l.map(m=>`<div class="bub ${m.sender=='teacher'?'me':''}"><div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString('fr')}</small></div>`).join('')||'<p class="mu">Aucun message pour le moment.</p>'}</div><textarea id="rpl" rows="3" maxlength="1000" placeholder="Écrivez votre réponse…"></textarea><div style="margin-top:10px"><button class="p" onclick="sendReply()">Répondre</button></div></div>`}
+ return `<h2 class="ph">Messages</h2><div class="msgs"><div class="card" style="margin:0">${ids.map(id=>{const un=(by[id]||[]).filter(m=>m.sender==='student'&&!m.read_by_teacher).length,last=(by[id]||[{body:''}])[0];return `<div class="cv ${mtc===id?'on':''}" onclick="openThread('${id}')"><b>${who(id)}</b>${un?`<em>${un}</em>`:''}<div class="mu">${esc(last.body.slice(0,60))}</div></div>`}).join('')||'<div class="empty">'+ILL.empty+'Aucun message.</div>'}</div>${th}</div>`}
+async function openThread(id){mtc=id;const un=msgs.filter(m=>m.student_id===id&&m.sender==='student'&&!m.read_by_teacher);if(un.length){un.forEach(m=>m.read_by_teacher=true);sb.from('messages').update({read_by_teacher:true}).eq('student_id',id).eq('sender','student').then(()=>{});syncBadge()}render()}
+async function sendReply(){const b=$('#rpl').value.trim();if(!b||!mtc)return;const r=await sb.from('messages').insert({student_id:mtc,sender:'teacher',body:b,read_by_teacher:true});if(r.error)return toast(r.error.message,1);toast('Message envoyé');sb.functions.invoke('notify',{body:{type:'reply',student_id:mtc}}).catch(()=>{});await go()}
+/* annonces (professeur) */
+function annV(){const l=[...ann].sort((a,b)=>(!!b.pinned-!!a.pinned)||new Date(b.created_at)-new Date(a.created_at));
+ return `<h2 class="ph">Annonces</h2><div class="card"><h3 style="margin-top:0">Nouvelle annonce</h3><input id="at" placeholder="Titre" style="width:100%"><textarea id="ab" rows="3" placeholder="Message (facultatif)" style="width:100%;margin-top:8px"></textarea><div class="row" style="margin-top:8px"><select id="al" onchange="annSec()">${opts([['','Tous les niveaux']].concat(L))}</select><select id="as">${opts([['','Toutes les sections']].concat(S))}</select><label style="margin:0">Expire le <input type="date" id="ae"></label><label class="ck"><input type="checkbox" id="ap"> Épingler</label></div><div style="margin-top:12px"><button class="p" onclick="pubAnn()">Publier</button></div></div>
+ <div class="card w"><table><tr><th>Annonce</th><th>Destinataires</th><th>Expiration</th><th></th></tr>${l.map(a=>`<tr><td>${a.pinned?'📌 ':''}<b>${esc(a.title)}</b><div class="mu">${esc((a.body||'').slice(0,80))}</div></td><td>${a.level?esc(a.level):'Tous'}${a.section?`<div class="mu">${esc(sname(a.section))}</div>`:''}</td><td><input type="date" value="${a.expires_at?a.expires_at.slice(0,10):''}" onchange="setExp('${a.id}',this.value)">${a.expires_at&&!annOn(a)?' <span class="st s">Expiré</span>':''}</td><td style="white-space:nowrap"><button onclick="togAnn('${a.id}',${!a.pinned})">📌</button> <button class="d" onclick="delAnn('${a.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan=4><div class="empty">'+ILL.empty+'Aucune annonce.</div></td></tr>'}</table></div>`}
+function annSec(){const l=$('#al').value,cs=l?secs.filter(x=>x.level===l):[];$('#as').innerHTML=opts([['','Toutes les sections']].concat(S,cs.map(x=>[x.id,x.name])),'')}
+async function pubAnn(){const t=$('#at').value.trim();if(!t)return toast('Titre requis.',1);const e=$('#ae').value;
+ const r=await sb.from('announcements').insert({title:t,body:$('#ab').value.trim(),level:$('#al').value||null,section:$('#as').value||null,pinned:$('#ap').checked,expires_at:e?new Date(e+'T23:59:59').toISOString():null}).select('id').single();
+ if(r.error)return toast(r.error.message,1);toast('Annonce publiée');sb.functions.invoke('notify',{body:{type:'announcement',id:r.data.id}}).catch(()=>{});go()}
+async function setExp(id,v){const r=await sb.from('announcements').update({expires_at:v?new Date(v+'T23:59:59').toISOString():null}).eq('id',id);toast(r.error?r.error.message:'Enregistré',!!r.error);go()}
+async function togAnn(id,v){await sb.from('announcements').update({pinned:v}).eq('id',id);go()}
+function delAnn(id){const a=ann.find(x=>x.id===id);ask(`Supprimer l'annonce <b>${esc(a.title)}</b> ?`,'Supprimer',async()=>{await sb.from('announcements').delete().eq('id',id);toast('Annonce supprimée');go()})}
+/* rapports (professeur) */
+function rptV(){
+ const pubF=files.filter(f=>f.status==='pub'),aud=f=>studs.filter(s=>s.status==='approved'&&(lvF(f).includes(s.level)||sx.some(x=>x.user_id===s.id&&lvF(f).includes(x.level)))),seenBy=f=>new Set(act.filter(a=>a.file_id===f.id).map(a=>a.user_id));
+ const top=[...pubF].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,10),mx=Math.max(1,...top.map(f=>f.views||0)),imp=pubF.filter(f=>f.pin);
+ return `<h2 class="ph">Rapports</h2><div class="card"><h3 style="margin-top:0">Ressources les plus consultées</h3>${top.map(f=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>${esc(f.title)}</span><b>${f.views||0}</b></div><div class="bar2"><i style="width:${(f.views||0)/mx*100}%"></i></div></div>`).join('')||'<div class="empty">'+ILL.empty+'Aucune donnée pour le moment.</div>'}</div>
+ <div class="card"><h3 style="margin-top:0">Ressources importantes (épinglées)</h3>${imp.map(f=>{const a=aud(f),sn=seenBy(f),no=a.filter(s=>!sn.has(s.id));return `<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>${esc(f.title)}</b><span class="b s">${a.length-no.length} / ${a.length}</span></div><div class="bar2"><i style="width:${a.length?(a.length-no.length)/a.length*100:0}%"></i></div><details style="margin-top:6px"><summary class="mu">N'ont pas encore consulté <span class="b s">${no.length}</span></summary><div class="mu" style="margin-top:6px">${no.map(s=>`<div>${esc(s.massar)}${s.full_name?' · '+esc(s.full_name):''}</div>`).join('')||'—'}</div></details></div>`}).join('')||'<p class="mu">Aucune ressource épinglée.</p>'}${imp.length?`<button onclick="exportRpt()">⬇ Exporter les non-lecteurs (CSV)</button>`:''}</div>
+ ${actV()}`}
+function exportRpt(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Fichier','Code Massar','Nom','Niveau']];
+ files.filter(f=>f.status==='pub'&&f.pin).forEach(f=>{const sn=new Set(act.filter(a=>a.file_id===f.id).map(a=>a.user_id));studs.filter(s=>s.status==='approved'&&(lvF(f).includes(s.level)||sx.some(x=>x.user_id===s.id&&lvF(f).includes(x.level)))&&!sn.has(s.id)).forEach(s=>rows.push([f.title,s.massar,s.full_name,s.level]))});
+ const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='non-lecteurs-maths4all.csv';a.click()}
 const VAPID_PUB='BNs3J5UGaJzeSPEONKDM8cUmPFMbYJSEzTEmcFOiOBfnaOSaxqcc99Mg701G3WDOZInsOeWlF7R_yIDGGOZgyzs';
 const b64u=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -503,7 +628,7 @@ async function enablePush(){
 async function ensurePush(){if(window._pd||!P||!pushOK()||Notification.permission!=='granted'||(!isT()&&P.status!=='approved'))return;window._pd=1;
  try{const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});const j=s.toJSON();await sb.rpc('save_push',{ep:j.endpoint,p:j.keys.p256dh,a:j.keys.auth})}catch(e){window._pd=0}}
 function syncBadge(){if(!P||!('setAppBadge' in navigator))return;let n=0;
- if(isT())n=studs.filter(s=>s.status==='pending').length;else if(P.status==='approved'){const lim=Date.now()-60*864e5;n=files.filter(f=>f.status==='pub'&&new Date(f.created_at)>lim&&!uf[f.id]?.seen).length}
+ if(isT())n=studs.filter(s=>s.status==='pending').length+unm();else if(P.status==='approved'){const lim=Date.now()-60*864e5;n=files.filter(f=>f.status==='pub'&&new Date(f.created_at)>lim&&!uf[f.id]?.seen).length}
  try{n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 setInterval(async()=>{if(P&&!isT()&&!document.hidden){const k=await sb.rpc('session_ok');if(k.data===false){await kick();render()}}},25000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
