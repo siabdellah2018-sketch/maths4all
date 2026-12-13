@@ -6,8 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.0.1/math.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script><script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script><script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script><script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Solve.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
@@ -112,11 +110,103 @@ tr[draggable=true]{cursor:grab}
 @media(max-width:760px){.msgs{grid-template-columns:1fr}.side button{flex:1 0 62px}}
 .side button:nth-child(9) span{color:#E0902F}
 @media print{body{display:none}}
+/* ===== Maths4all · Outils : calculatrice style Casio fx-991ES PLUS ===== */
+#toolsBtn{border:1px solid var(--bd);background:var(--card);color:var(--pr);font-weight:600;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px}
+#toolsBtn:hover{border-color:var(--pr)}
+.tv2{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:880px){.tv2{grid-template-columns:1fr}}
+.calcbody{background:linear-gradient(170deg,#41454b,#26282b 55%,#1a1c1e);border:1px solid #101214;
+  border-radius:16px;padding:12px 12px 15px;max-width:400px;
+  box-shadow:0 24px 50px #0b25452e,inset 0 1px 0 #ffffff1a}
+.cstop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 9px;color:#e9edf1}
+.cstop .brand{font-weight:800;font-size:14px;letter-spacing:2px}
+.cstop .model{font-size:10.5px;letter-spacing:.4px;opacity:.9;font-weight:600}
+.cstop .model span{font-size:8px;opacity:.85}
+.cstop .solar{width:52px;height:9px;border-radius:2px;border:1px solid #0a1016;
+  background:repeating-linear-gradient(90deg,#0d1822 0 3px,#26384a 3px 4px)}
+.lcd{background:linear-gradient(180deg,#d3dcc9,#c3cfb8);border:2px solid #0c1013;border-radius:5px;
+  padding:5px 9px 7px;box-shadow:inset 0 3px 9px #0000002e;color:#1b2a15;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.lcd .ind{display:flex;gap:12px;font-size:8px;letter-spacing:1px;opacity:.75;min-height:10px;text-transform:uppercase}
+.lcd .ex{font-size:12px;text-align:left;direction:ltr;min-height:16px;overflow:hidden;white-space:nowrap;opacity:.85}
+.lcd .res{font-size:25px;font-weight:700;text-align:right;direction:ltr;min-height:31px;overflow:hidden;white-space:nowrap}
+.calcbody .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:11px}
+.calcbody .keys button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  height:40px;border:0;border-radius:6px;font-size:13px;font-weight:600;color:#f2f5f8;cursor:pointer;
+  background:linear-gradient(180deg,#4b5057,#33383e);
+  box-shadow:0 2px 0 #12151a,inset 0 1px 0 #ffffff17;transition:transform .05s,box-shadow .05s}
+.calcbody .keys button:active{transform:translateY(2px);box-shadow:0 0 0 #12151a}
+.calcbody .keys button .sub{font-style:normal;font-size:6.5px;line-height:7px;height:7px;letter-spacing:.2px;
+  color:#f2c94c;opacity:.95;font-weight:700}
+.calcbody .keys button .sub.alpha{color:#e2685c}
+.calcbody .keys button .sub:empty{height:7px}
+.calcbody .keys button.k-num{background:linear-gradient(180deg,#71777f,#4e545c);font-size:15px}
+.calcbody .keys button.k-op{background:linear-gradient(180deg,#8e939b,#61676f)}
+.calcbody .keys button.k-fn{font-size:11px}
+.calcbody .keys button.k-fn2{font-size:9.5px;letter-spacing:.3px}
+.calcbody .keys button.k-nav{background:linear-gradient(180deg,#5a6068,#3c4148);font-size:12px}
+.calcbody .keys button.k-shift{background:linear-gradient(180deg,#6e7278,#4b4f55);font-size:8.5px}
+.calcbody .keys button.k-alpha{background:linear-gradient(180deg,#6e7278,#4b4f55);font-size:8.5px}
+.calcbody .keys button.k-del{background:linear-gradient(180deg,#a8453a,#7c2f26);font-size:10px}
+.calcbody .keys button.k-eq{background:linear-gradient(180deg,#3f9070,#276a4e);font-size:15px}
+.calcbody .keys button.k-on{background:linear-gradient(180deg,#5a6068,#3c4148);font-size:10px}
+.hist{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:12px;max-height:520px;overflow:auto}
+.hist h3{margin:2px 0 8px;font-size:14px}
+.hist .h{padding:8px 10px;border-radius:10px;border:1px solid var(--bd);margin-bottom:6px;cursor:pointer;
+  text-align:left;direction:ltr;font:13px/1.35 ui-monospace,Menlo,monospace}
+.hist .h:hover{border-color:var(--pr);background:var(--soft)}
+.hist .h b{display:block;color:var(--pr);font-size:14px}
+.rline{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;font-size:13px}
+.rline span{color:var(--mu)}
+.rline b{color:var(--pr);font-family:ui-monospace,Menlo,monospace;font-size:14px}
+#plotBox{width:100%;overflow:hidden}
+#plot{display:block;width:100%;border-radius:10px;background:#fff}
+.ggbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ggbar button{padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px}
+.ggbar button.on{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;border:0}
+#ggbWrap{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;position:relative}
+#ggbLoad{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:13px}
 
-/* Student math lab: scientific calculator + GeoGebra */
-.math-tile{--sc:#158A83}.math-lab{display:grid;gap:14px}.math-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.math-head .mu{flex:1;min-width:180px}.math-switch{display:flex;gap:8px;flex-wrap:wrap}.math-switch button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
-.calc-card{padding:16px}.calc-screen{background:#0b2545;border-radius:16px;padding:14px;color:#fff;display:grid;gap:7px;margin-bottom:12px;min-height:104px}.calc-screen input{width:100%;border:0;border-radius:9px;background:#ffffff16;color:#fff;font-size:20px;direction:ltr;text-align:right;padding:10px 12px;min-height:48px}.calc-screen input::placeholder{color:#ffffff88}.calc-result{min-height:28px;text-align:right;font-size:23px;font-weight:700;direction:ltr;overflow-wrap:anywhere;color:#a8f0cf}.calc-result.err{color:#ffb4b4}.calc-pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;direction:ltr}.calc-pad button{min-width:0;padding:9px 4px;font-size:14px;border-radius:10px}.calc-pad button.fn{background:#e7edf6;color:#163a70}.calc-pad button.op{background:#fff4e6;color:#a65300}.calc-pad button.eq{background:linear-gradient(135deg,#0b2545,#1b4b8f);color:#fff;border:0}.calc-pad button.clear{background:#fdebea;color:#b42318}.calc-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}.calc-tools .card{margin:0;padding:12px;box-shadow:none}.calc-tools input{width:100%;direction:ltr}.calc-note{margin:8px 0 0}.calc-history{display:grid;gap:4px;margin-top:10px;max-height:125px;overflow:auto}.calc-history button{text-align:right;direction:ltr;font-size:12px;padding:6px 9px}.ggb-wrap{width:100%;height:min(72vh,720px);min-height:460px;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:#fff}.ggb-wrap iframe{width:100%!important;height:100%!important;border:0}.ggb-state{margin:0 0 8px}
-@media(max-width:600px){.calc-pad{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.calc-pad button{font-size:13px;padding:9px 2px}.calc-screen input{font-size:18px}.ggb-wrap{height:68vh;min-height:440px}.calc-card{padding:12px}}
+/* ===== hub: صفحة أدوات الرياضيات ===== */
+.tools3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tcard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:start;padding:16px;border:1px solid var(--bd);border-radius:14px;background:#fff;cursor:pointer;font:inherit;width:100%}
+.tcard:hover{border-color:var(--pr);box-shadow:0 4px 14px rgba(22,58,112,.10)}
+.tcard b{font-size:15px;color:var(--pr)}
+.tcard .tic{font-size:26px;line-height:1}
+.tcard .tmu{font-size:12.5px;color:var(--mu);line-height:1.55}
+
+/* ===== Maths4all · GeoGebra ===== */
+#toolsBtn{border:1px solid var(--bd);background:var(--card);color:var(--pr);font-weight:600;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px}
+#toolsBtn:hover{border-color:var(--pr)}
+.ggbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ggbar button{padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px}
+.ggbar button.on{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;border:0}
+#ggbWrap{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;position:relative}
+#ggbLoad{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:13px}
+
+.big{font-size:15.5px;font-weight:700;color:var(--pr);word-break:break-word;direction:ltr;text-align:left}
+.rl{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--bd);border-radius:9px;margin-bottom:6px;font-size:13px}
+.rl b{color:var(--pr);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.vt{overflow:auto}
+.vt table{border-collapse:collapse;width:100%;font-size:13px;min-width:420px}
+.vt th,.vt td{border:1px solid var(--bd);padding:7px 6px;text-align:center}
+.vt th{background:#F5F9FD;color:var(--mu);font-size:12px}
+.vt td.sg{font-weight:800;font-size:15px}
+.vt td.sg.p{color:#168a5b}.vt td.sg.n{color:#c0392b}
+.vt td.ar{font-size:18px;color:var(--pr)}
+.vt td.val{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.vt .lim{display:block}
+.vt .pole{color:#c0392b;font-weight:800}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.fr .nm{border-bottom:1.6px solid currentColor;padding:0 5px 2px}
+.fr .dn{padding:2px 5px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2>*{min-width:0}
+.big{overflow-wrap:anywhere}
+.vt{max-width:100%}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}.vt table{min-width:0;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -149,9 +239,11 @@ async function load(){
 async function go(){await load();render();syncBadge();ensurePush();saveSnap();mcCheck()}
 function render(){
  if(pdf)return;
+ if(window.__toolsOn&&window.__toolsOn()){var _tn=document.getElementById('nav');if(_tn)_tn.innerHTML='';var _p=window.__toolsPage();if(_p==='calc'||_p==='ggb'){if(window.__calcTabSet)window.__calcTabSet(_p);window.__renderTools()}else if(_p==='study'){window.__studyTab()}else{window.__hubRender()}if(window.__tr)window.__tr();return}
+
  $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
  $('#who').textContent=P?(isT()?(lang=='ar'?'الأستاذ':'Professeur'):(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
- $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang();if(sec==='math'&&mathPane==='geo')setTimeout(initGGB,0);if(!P&&!reg)setTimeout(focusAuth,0)}
+ $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang();if(!P&&!reg)setTimeout(focusAuth,0)}
 async function kick(){await sb.auth.signOut();try{await idb.clear('pdf');await idb.clear('snap');offIds=new Set();hasSnap=false}catch(e){}if(pdf){pdf.remove();pdf=null}P=null;files=[];msg='Session ouverte sur un autre appareil. Reconnectez-vous.';await loadLv()}
 async function out(){try{const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(x=>setTimeout(x,1500))]);if(reg&&reg.pushManager){const sb2=await reg.pushManager.getSubscription();if(sb2)await sb.rpc('drop_push',{ep:sb2.endpoint})}}catch(e){}window._pd=0;try{navigator.clearAppBadge()}catch(e){}await sb.auth.signOut();try{await idb.clear('pdf');await idb.clear('snap');offIds=new Set();hasSnap=false}catch(e){}offlineMode=false;P=null;files=[];await loadLv();render()}
 /* AUTH */
@@ -183,30 +275,15 @@ function studentView(){
  if(!P)return'';
  if(P.status!=='approved'){const t=ST[P.status];return `<div class="card status"><div class="ic">${ic(P.status=='pending'?'clock':'ban',56)}</div><h2>Statut du compte : ${t[0]}</h2><p class="ar">${t[1]}</p>${P.note?`<p>Motif : ${esc(P.note)}</p>`:''}<button class="p" onclick="go()">Actualiser</button></div>`}
  lvs=isT()?L:[P.level].concat(sx.map(x=>x.level));const lv=isT()?(pl||P.level):(lvs.includes(cl)?cl:P.level),mineF=placed().filter(f=>f.status==='pub'&&f.level===lv);
- if(!SS(lv).concat([['fav'],['math']]).some(x=>x[0]==sec))sec='lecons';
+ if(!SS(lv).concat([['fav']]).some(x=>x[0]==sec))sec='lecons';
  const cnt=k=>k=='fav'?mineF.filter(f=>uf[f.id]?.fav).length:mineF.filter(f=>f.section===k).length;
  const list=(sec=='fav'?mineF.filter(f=>uf[f.id]?.fav&&(!ffd||uf[f.id].folder_id===ffd)):mineF.filter(f=>f.section===sec)).filter(f=>(!fsem||f.sem===fsem)&&(!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(!!b.pin-!!a.pin)||new Date(b.created_at)-new Date(a.created_at));
  const nw=f=>Date.now()-new Date(f.created_at)<7*864e5&&!uf[f.id]?.seen;
  const TI={lecons:'book',exercices:'pencil',devoirs:'filetext',autres:'paperclip',fav:'star'},nm=(P.full_name||P.massar).split(' ')[0];
  return (offlineMode?offBanner():'')+cont()+annCards(lv,sec)+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
- <div class="tiles">${SS(lv).concat([['fav','Mes favoris'],['math',lang=='ar'?'الأدوات الرياضية':'Outils mathématiques']]).map(x=>`<button class="tile ${x[0]=='math'?'math-tile':'s-'+x[0]} ${x[0]==sec?'on':''}"${x[0]=='math'?'':DEFD.includes(x[0])||x[0]=='fav'?'':` style="--sc:${cc(x[0])}"`} onclick="sec='${x[0]}';render()"><span class="ti">${x[0]=='math'?'∫':ic(TI[x[0]]||'folder',20)}</span><span>${x[1]}</span><small>${x[0]=='math'?(lang=='ar'?'حاسبة + GeoGebra':'Calculatrice + GeoGebra'):cnt(x[0])}</small></button>`).join('')}</div>
- ${sec=='math'?mathToolsView():studentResourcesView(list,nw)}`}
-function studentResourcesView(list,nw){return `${sec=='fav'?favChips():''}<div class="tool"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div><div class="grid">${list.map(f=>`<div class="fc s-${f.section}"${DEFD.includes(f.section)?'':` style="--sc:${cc(f.section)}"`}><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}${cmts.some(c=>c.file_id===f.id&&c.sender==='teacher'&&!c.read_by_student)?'<span class="b">Réponse</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}${uf[f.id]?.note?`<div class="mu">${ic('pencil',12)} ${esc(uf[f.id].note.slice(0,70))}</div>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button>${f.offline?(offIds.has(f.id)?`<button class="ic" onclick="offDel('${f.id}')" title="Supprimer de cet appareil">✓ Hors ligne</button>`:`<button class="ic" onclick="offSave('${f.id}')">${ic('download',14)} Hors ligne</button>`):''}</div>${sec=='fav'&&fold.length?`<select onchange="mvFav('${f.id}',this.value)"><option value="">— Dossier —</option>${fold.map(d=>`<option value="${d.id}" ${uf[f.id]?.folder_id===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>${list.length?'':'<div class="empty">'+ILL.empty+'Aucun fichier.</div>'}`}
-let mathPane='calc',calcDeg=true,calcHistory=[];
-function mathToolsView(){const ar=lang==='ar',calcName=ar?'الآلة العلمية':'Calculatrice scientifique',geoName=ar?'GeoGebra':'GeoGebra';return `<div class="math-lab" dir="${ar?'rtl':'ltr'}"><div class="card math-head"><div><h2 class="ph" style="margin:0">${ar?'مختبر الرياضيات':'Laboratoire de mathématiques'}</h2><div class="mu">${ar?'حاسبة علمية متقدمة وفضاء هندسي تفاعلي داخل حساب التلميذ':'Calcul scientifique avancé et géométrie dynamique dans votre espace élève'}</div></div><div class="math-switch"><button class="${mathPane==='calc'?'on':''}" onclick="mathPane='calc';render()">${calcName}</button><button class="${mathPane==='geo'?'on':''}" onclick="mathPane='geo';render()">${geoName}</button></div></div>${mathPane==='calc'?calculatorView(ar):geogebraView(ar)}</div>`}
-function calculatorView(ar){const t=(fr,arab)=>ar?arab:fr;const keys=[['floor(','fn','⌊x⌋'],['deg','fn',calcDeg?'DEG':'RAD'],['(','fn','('],[')','fn',')'],['DEL','clear','DEL'],['AC','clear','AC'],['sin(','fn','sin'],['cos(','fn','cos'],['tan(','fn','tan'],['^','op','xʸ'],['sqrt(','fn','√'],['!','op','!'],['asin(','fn','sin⁻¹'],['acos(','fn','cos⁻¹'],['atan(','fn','tan⁻¹'],['log(','fn','log'],['ln(','fn','ln'],['pi','op','π'],['abs(','fn','|x|'],['exp(','fn','eˣ'],['i','op','i'],['7','', '7'],['8','', '8'],['9','', '9'],['/','op','÷'],['^2','op','x²'],['Ans','op','Ans'],['4','', '4'],['5','', '5'],['6','', '6'],['*','op','×'],['%','op','%'],[',','op',','],['1','', '1'],['2','', '2'],['3','', '3'],['-','op','−'],['e','op','e'],['[','op','['],['0','', '0'],['.','', '.'],['=','eq','='],['+','op','+'],[']','op',']'],['^','op','^']];return `<div class="card calc-card"><div class="calc-screen"><input id="calcExpr" dir="ltr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${t('Saisissez une expression : (2+3)*sin(30)','أدخل تعبيراً مثل (2+3)*sin(30)')}" onkeydown="if(event.key==='Enter'){event.preventDefault();calcEvaluate()}" oninput="document.querySelector('.calc-result').textContent=''"><div class="calc-result" aria-live="polite">${t('Prête · angle en degrés','جاهزة · الزوايا بالدرجات')}</div></div><div class="calc-pad">${keys.map(([v,c,label])=>`<button class="${c}" onclick="calcKey('${v.replace(/'/g,"\\'")}')">${label}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="p" onclick="calcEvaluate()">${t('Calculer =','احسب =')}</button><button onclick="calcSymbolic('diff')">d/dx</button><button onclick="calcSymbolic('integrate')">∫ dx</button><button onclick="calcSymbolic('solve')">${t('Résoudre','حل')}</button></div><div class="calc-tools"><div class="card"><b>${t('Variable','المتغير')}</b><input id="calcVar" value="x" maxlength="12" dir="ltr"><small class="mu">${t('Pour dérivée, intégrale et équation = 0','للاشتقاق والتكامل وحل المعادلة = 0')}</small></div><div class="card"><b>${t('Intégrale définie · bornes','تكامل محدد · الحدود')}</b><div class="row"><input id="calcLo" value="0" aria-label="lower bound"><input id="calcHi" value="1" aria-label="upper bound"><button onclick="calcDefIntegral()">∫ₐᵇ</button></div></div><div class="card"><b>${t('Opérations de matrice','عمليات المصفوفات')}</b><div class="mu" dir="ltr">det([[1,2],[3,4]]) · inv([[1,2],[3,4]]) · transpose(A)</div></div></div><div class="mu calc-note">${t('Nombres complexes : utilisez i (ex. abs(3+4i), arg(1+i), conj(2+3i)). Matrices : [[1,2],[3,4]].','الأعداد المركبة: استعمل i مثل abs(3+4i) و arg(1+i) و conj(2+3i). المصفوفات: [[1,2],[3,4]].')}</div><div class="calc-history" id="calcHistory">${calcHistory.slice(-5).reverse().map((h,i)=>`<button onclick="calcRecallAt(${calcHistory.length-1-i})">${esc(h.expr)} = ${esc(h.result)}</button>`).join('')}</div></div>`}
-function geogebraView(ar){return `<div class="card"><p class="mu ggb-state" id="ggbStatus">${ar?'يجري تحميل GeoGebra Classic…':'Chargement de GeoGebra Classic…'}</p><div id="ggbApplet" class="ggb-wrap"></div><p class="mu" style="margin-bottom:0">${ar?'يتطلب GeoGebra اتصالاً بالإنترنت. يمكنك الرسم، إنشاء الدوال والهندسة والتحريك والتكبير من أدواته.':'GeoGebra nécessite une connexion Internet. Utilisez ses outils de géométrie, fonctions, tracés, zoom et manipulation dynamique.'}</p></div>`}
-function calcKey(v){const e=$('#calcExpr');if(!e)return;if(v==='deg'){calcDeg=!calcDeg;render();return}if(v==='AC'){e.value='';const r=document.querySelector('.calc-result');if(r)r.textContent='';e.focus();return}if(v==='DEL'){e.value=e.value.slice(0,-1);e.focus();return}if(v==='='){calcEvaluate();return}const insert=v==='pi'?'pi':v==='Ans'?'ans':v==='e'?'e':v==='2nd'?'':v;const a=e.selectionStart??e.value.length,b=e.selectionEnd??e.value.length;e.setRangeText(insert,a,b,'end');e.focus()}
-function calcScope(){const m=window.math;if(!m)return{};const rad=x=>calcDeg?m.multiply(x,Math.PI/180):x,ang=x=>calcDeg?m.multiply(x,180/Math.PI):x;return{sin:x=>m.sin(rad(x)),cos:x=>m.cos(rad(x)),tan:x=>m.tan(rad(x)),asin:x=>ang(m.asin(x)),acos:x=>ang(m.acos(x)),atan:x=>ang(m.atan(x)),ans:window._calcAns===undefined?0:window._calcAns}}
-function calcShow(result,isError=false){const el=document.querySelector('.calc-result');if(el){el.classList.toggle('err',isError);el.textContent=String(result)}return result}
-function calcFormat(v){if(window.math){if(typeof v==='number')return Number.isFinite(v)?Number(v.toPrecision(12)).toString():String(v);try{return math.format(v,{precision:12})}catch(e){}}return String(v)}
-function calcEvaluate(){const e=$('#calcExpr'),expr=e&&e.value.trim();if(!expr)return;if(!window.math)return calcShow(lang==='ar'?'تعذر تحميل محرك الحساب. تحقق من الاتصال بالإنترنت.':'Moteur de calcul indisponible : vérifiez la connexion Internet.',true);try{const value=math.evaluate(expr,calcScope()),out=calcFormat(value);window._calcAns=value;calcHistory.push({expr,result:out});calcHistory=calcHistory.slice(-20);calcShow(out);const h=$('#calcHistory');if(h)h.innerHTML=calcHistory.slice(-5).reverse().map((x,i)=>`<button onclick="calcRecallAt(${calcHistory.length-1-i})">${esc(x.expr)} = ${esc(x.result)}</button>`).join('')}catch(err){calcShow(err.message||'Expression invalide',true)}}
-function calcRecallAt(i){const e=$('#calcExpr'),x=calcHistory[i];if(e&&x){e.value=x.expr;calcEvaluate()}}
-function calcRecall(expr){const e=$('#calcExpr');if(e){e.value=expr;calcEvaluate()}}
-function calcSymbolic(op){const e=$('#calcExpr'),v=$('#calcVar'),expr=e&&e.value.trim(),variable=(v&&v.value.trim())||'x';if(!expr)return calcShow(lang==='ar'?'أدخل التعبير أولاً':'Saisissez une expression.',true);if(!window.nerdamer)return calcShow(lang==='ar'?'محرك الاشتقاق والتكامل غير متاح. تحقق من الاتصال.':'Moteur symbolique indisponible : vérifiez la connexion.',true);try{let ans;if(op==='diff')ans=nerdamer.diff(expr,variable).toString();else if(op==='integrate')ans=nerdamer.integrate(expr,variable).toString();else ans=nerdamer.solve(expr,variable).toString();calcShow(ans);if(e&&op!=='solve')e.value=ans}catch(err){calcShow(err.message||'Opération impossible',true)}}
-function calcDefIntegral(){const e=$('#calcExpr'),expr=e&&e.value.trim(),lo=Number($('#calcLo')?.value),hi=Number($('#calcHi')?.value),v=($('#calcVar')?.value||'x').trim();if(!expr)return calcShow(lang==='ar'?'أدخل الدالة أولاً':'Saisissez une fonction.',true);if(!Number.isFinite(lo)||!Number.isFinite(hi))return calcShow(lang==='ar'?'حدود التكامل غير صالحة':'Bornes invalides.',true);if(!window.math)return calcShow('math.js indisponible',true);try{let a=lo,b=hi,sign=1;if(b<a){[a,b]=[b,a];sign=-1}const n=2000,h=(b-a)/n,compiled=math.compile(expr),scope=calcScope(),f=x=>{scope[v]=x;const y=compiled.evaluate(scope);if(typeof y!=='number'||!Number.isFinite(y))throw Error('La fonction doit être réelle et définie sur cet intervalle.');return y};let sum=f(a)+f(b);for(let i=1;i<n;i++)sum+=(i%2?4:2)*f(a+i*h);const ans=sign*sum*h/3;calcShow(calcFormat(ans));window._calcAns=ans}catch(err){calcShow(err.message||'Calcul impossible',true)}}
-function initGGB(){const host=$('#ggbApplet');if(!host||host.dataset.started)return;host.dataset.started='1';const ar=lang==='ar';const inject=()=>{if(!$('#ggbApplet'))return;try{const params={appName:'classic',width:Math.max(320,Math.min(1100,host.clientWidth||900)),height:Math.max(440,Math.min(760,host.clientHeight||620)),showToolBar:true,showAlgebraInput:true,showMenuBar:true,allowStyleBar:true,showResetIcon:true,enableRightClick:true,enableLabelDrags:true,enableShiftDragZoom:true,showZoomButtons:true,showFullscreenButton:true,language:ar?'ar':'fr',useBrowserForJS:false};new GGBApplet(params,true).inject('ggbApplet');const status=$('#ggbStatus');if(status)status.textContent=ar?'تم تحميل GeoGebra.':'GeoGebra est chargé.'}catch(err){host.dataset.started='';ggbFail()}};if(window.GGBApplet){inject();return}if(window._ggbLoading){window._ggbWaiters=(window._ggbWaiters||[]).concat(inject);return}window._ggbLoading=true;window._ggbWaiters=[inject];const script=document.createElement('script');script.src='https://www.geogebra.org/apps/deployggb.js';script.async=true;script.onload=()=>{window._ggbLoading=false;(window._ggbWaiters||[]).forEach(fn=>fn());window._ggbWaiters=[]};script.onerror=()=>{window._ggbLoading=false;window._ggbWaiters=[];if(host.dataset)host.dataset.started='';ggbFail()};document.head.appendChild(script)}
-function ggbFail(){const s=$('#ggbStatus');if(s)s.textContent=lang==='ar'?'تعذر تحميل GeoGebra. تحقق من الاتصال ثم أعد فتح الأداة.':'Impossible de charger GeoGebra. Vérifiez Internet puis rouvrez l’outil.'}
+ <div class="tiles">${SS(lv).concat([['fav','Mes favoris']]).map(x=>`<button class="tile s-${x[0]} ${x[0]==sec?'on':''}"${DEFD.includes(x[0])||x[0]=='fav'?'':` style="--sc:${cc(x[0])}"`} onclick="sec='${x[0]}';render()"><span class="ti">${ic(TI[x[0]]||'folder',20)}</span><span>${x[1]}</span><small>${cnt(x[0])}</small></button>`).join('')+'<button class="tile" onclick="__openTools()"><span class="ti">📐</span><span>'+((typeof lang!=='undefined'&&lang==='ar')?'أدوات الرياضيات':'Outils mathématiques')+'</span><small>3</small></button>'}</div>
+ ${sec=='fav'?favChips():''}<div class="tool"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div>
+ <div class="grid">${list.map(f=>`<div class="fc s-${f.section}"${DEFD.includes(f.section)?'':` style="--sc:${cc(f.section)}"`}><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}${cmts.some(c=>c.file_id===f.id&&c.sender==='teacher'&&!c.read_by_student)?'<span class="b">Réponse</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}${uf[f.id]?.note?`<div class="mu">${ic('pencil',12)} ${esc(uf[f.id].note.slice(0,70))}</div>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button>${f.offline?(offIds.has(f.id)?`<button class="ic" onclick="offDel('${f.id}')" title="Supprimer de cet appareil">✓ Hors ligne</button>`:`<button class="ic" onclick="offSave('${f.id}')">${ic('download',14)} Hors ligne</button>`):''}</div>${sec=='fav'&&fold.length?`<select onchange="mvFav('${f.id}',this.value)"><option value="">— Dossier —</option>${fold.map(d=>`<option value="${d.id}" ${uf[f.id]?.folder_id===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>${list.length?'':'<div class="empty">'+ILL.empty+'Aucun fichier.</div>'}`}
 async function setUf(id,o,t){uf[id]={...(uf[id]||{}),...o};if(t)uf[id].updated_at=new Date().toISOString();syncBadge();if(offlineMode)return;await sb.from('user_files').upsert({user_id:P.id,file_id:id,...uf[id]})}
 async function fav(id){await setUf(id,{fav:!uf[id]?.fav,folder_id:uf[id]?.fav?null:(uf[id]?.folder_id||null)});render()}
 async function openPdf(id){
@@ -776,6 +853,1377 @@ function syncBadge(){if(!P||!('setAppBadge' in navigator))return;let n=0;
 setInterval(async()=>{if(P&&!isT()&&!document.hidden){const k=await sb.rpc('session_ok');if(k.data===false){await kick();render()}}},25000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 init();
+</script>
+<script>
+/* ===== Maths4all · moteur mathématique : nombres complexes + analyse ===== */
+var M4A=(function(){
+'use strict';
+function C(re,im){return {re:+re,im:+(im||0)}}
+function R(z){return Math.abs(z.im)<1e-11}
+function cadd(a,b){return C(a.re+b.re,a.im+b.im)}
+function csub(a,b){return C(a.re-b.re,a.im-b.im)}
+function cmul(a,b){return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re)}
+function cdiv(a,b){var d=b.re*b.re+b.im*b.im;if(!d)throw new Error('قسمة على صفر');return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)}
+function cneg(a){return C(-a.re,-a.im)}
+function cabs(a){return Math.hypot(a.re,a.im)}
+function carg(a){return Math.atan2(a.im,a.re)}
+function cexp(a){var e=Math.exp(a.re);return C(e*Math.cos(a.im),e*Math.sin(a.im))}
+function clog(a){if(a.re===0&&a.im===0)throw new Error('ln(0) غير معرّف');return C(Math.log(cabs(a)),carg(a))}
+function csqrt(a){
+  var r=cabs(a);if(r===0)return C(0,0);
+  var re=Math.sqrt((r+a.re)/2), im=Math.sign(a.im||1)*Math.sqrt(Math.max(0,(r-a.re)/2));
+  return C(re,im);
+}
+function cpow(a,b){
+  if(R(b)&&Number.isInteger(b.re)&&Math.abs(b.re)<=64){
+    var n=b.re,e=C(1,0),base=a;if(n<0){base=cdiv(C(1,0),a);n=-n}
+    while(n>0){if(n&1)e=cmul(e,base);base=cmul(base,base);n>>=1}
+    return e;
+  }
+  if(a.re===0&&a.im===0)return C(0,0);
+  return cexp(cmul(b,clog(a)));
+}
+function csin(a){return C(Math.sin(a.re)*Math.cosh(a.im),Math.cos(a.re)*Math.sinh(a.im))}
+function ccos(a){return C(Math.cos(a.re)*Math.cosh(a.im),-Math.sin(a.re)*Math.sinh(a.im))}
+function ctan(a){return cdiv(csin(a),ccos(a))}
+function csinh(a){return C(Math.sinh(a.re)*Math.cos(a.im),Math.cosh(a.re)*Math.sin(a.im))}
+function ccosh(a){return C(Math.cosh(a.re)*Math.cos(a.im),Math.sinh(a.re)*Math.sin(a.im))}
+function ctanh(a){return cdiv(csinh(a),ccosh(a))}
+
+var NAMES=['asin','acos','atan','sinh','cosh','tanh','conj','sqrt','cbrt','floor','ceil','round','log2','sin','cos','tan','abs','arg','exp','ln','log','re','im','mod','pi','e'];
+function tok(s){
+  var t=[],i=0;
+  while(i<s.length){
+    var c=s[i];
+    if(c===' '){i++;continue}
+    if(/[0-9.]/.test(c)){var j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      var n=parseFloat(s.slice(i,j));if(isNaN(n))throw new Error('رقم غير صالح');
+      t.push({t:'num',v:n});i=j;continue}
+    if(/[a-zA-Z]/.test(c)){
+      var k=i;while(k<s.length&&/[a-zA-Z0-9_]/.test(s[k]))k++;
+      var w=s.slice(i,k).toLowerCase(),m=null;
+      for(var a=0;a<NAMES.length;a++)if(w===NAMES[a]){m=NAMES[a];break}
+      if(!m){for(var b=0;b<NAMES.length;b++)if(NAMES[b].length>1&&w.indexOf(NAMES[b])===0){m=NAMES[b];break}}
+      if(!m){t.push({t:'id',v:w});i=k;continue}
+      t.push({t:'id',v:m});i+=m.length;continue;
+    }
+    if('+-*/^!%(),'.indexOf(c)>=0){t.push({t:'op',v:c});i++;continue}
+    throw new Error('رمز غير مسموح: '+c);
+  }
+  return t;
+}
+function fact(n){
+  if(n<0||n!==Math.round(n))throw new Error('العاملي يحتاج عددا صحيحا موجبا');
+  if(n>170)return Infinity;var r=1;for(var i=2;i<=n;i++)r*=i;return r;
+}
+function deg2rad(v,deg){return deg?C(v.re*Math.PI/180,v.im*Math.PI/180):v}
+function rad2deg(v,deg){return deg?C(v.re*180/Math.PI,v.im*180/Math.PI):v}
+function fn(n,z,deg){
+  switch(n){
+    case 'sin':return csin(deg2rad(z,deg));
+    case 'cos':return ccos(deg2rad(z,deg));
+    case 'tan':return ctan(deg2rad(z,deg));
+    case 'asin':return rad2deg(C(Math.asin(z.re),0),deg&&R(z));
+    case 'acos':return rad2deg(C(Math.acos(z.re),0),deg&&R(z));
+    case 'atan':return rad2deg(C(Math.atan(z.re),0),deg&&R(z));
+    case 'sinh':return csinh(z);case 'cosh':return ccosh(z);case 'tanh':return ctanh(z);
+    case 'ln':return clog(z);case 'log':return cdiv(clog(z),C(Math.LN10,0));case 'log2':return cdiv(clog(z),C(Math.LN2,0));
+    case 'sqrt':return csqrt(z);case 'cbrt':return z.re<0&&R(z)?C(-Math.cbrt(-z.re),0):cpow(z,C(1/3,0));
+    case 'abs':return C(cabs(z),0);case 'arg':return rad2deg(C(carg(z),0),deg&&false);
+    case 'exp':return cexp(z);
+    case 'conj':return C(z.re,-z.im);case 're':return C(z.re,0);case 'im':return C(z.im,0);
+    case 'floor':return C(Math.floor(z.re),0);case 'ceil':return C(Math.ceil(z.re),0);
+    case 'round':return C(Math.round(z.re),0);
+  }
+  throw new Error('دالة غير معروفة: '+n);
+}
+/* ctx: {deg:bool, x:C, f:function, g:function} */
+function parse(src,ctx){
+  var tk=tok(src),p=0;
+  function peek(){return tk[p]}
+  function next(){return tk[p++]}
+  function expr(){
+    var v=term();
+    while(peek()&&peek().t==='op'&&(peek().v==='+'||peek().v==='-')){
+      var o=next().v,r=term();v=(o==='+')?cadd(v,r):csub(v,r);
+    }
+    return v;
+  }
+  function term(){
+    var v=unary();
+    for(;;){
+      var k=peek();
+      if(k&&k.t==='op'&&(k.v==='*'||k.v==='/'||k.v==='%')){
+        var o=next().v,r=unary();
+        v=(o==='*')?cmul(v,r):(o==='/')?cdiv(v,r):C(v.re%r.re,0);
+        continue;
+      }
+      if(k&&(k.t==='num'||k.t==='id'||(k.t==='op'&&k.v==='('))){v=cmul(v,unary());continue}
+      break;
+    }
+    return v;
+  }
+  function unary(){
+    var k=peek();
+    if(k&&k.t==='op'&&(k.v==='-'||k.v==='+')){next();var v=unary();return k.v==='-'?cneg(v):v}
+    return power();
+  }
+  function power(){
+    var b=postfix(),k=peek();
+    if(k&&k.t==='op'&&k.v==='^'){next();return cpow(b,unary())}
+    return b;
+  }
+  function postfix(){
+    var v=primary();
+    for(;;){var k=peek();if(k&&k.t==='op'&&k.v==='!'){next();v=C(fact(v.re),0)}else break}
+    return v;
+  }
+  function primary(){
+    var k=next();
+    if(!k)throw new Error('تعبير ناقص');
+    if(k.t==='num')return C(k.v,0);
+    if(k.t==='op'&&k.v==='('){var v=expr();var c=next();if(!c||c.v!==')')throw new Error('قوس غير مغلق');return v}
+    if(k.t==='id'){
+      if(k.v==='pi')return C(Math.PI,0);
+      if(k.v==='e')return C(Math.E,0);
+      if(k.v==='i')return C(0,1);
+      if(k.v==='x'){if(!ctx||typeof ctx.x==='undefined')throw new Error('x غير معرّف هنا');return ctx.x}
+      if(k.v==='mod')throw new Error('استعمل %');
+      var nx=peek(),arg=null;
+      if(nx&&nx.t==='op'&&nx.v==='('){next();arg=expr();var c2=next();if(!c2||c2.v!==')')throw new Error('قوس غير مغلق')}
+      var known=NAMES.indexOf(k.v)>=0;
+      if(known)return fn(k.v,arg||unary(),ctx&&ctx.deg);
+      if(ctx&&ctx.f&&k.v==='f')return ctx.f(arg||unary());
+      if(ctx&&ctx.g&&k.v==='g')return ctx.g(arg||unary());
+      throw new Error('دالة غير معروفة: '+k.v);
+    }
+    throw new Error('تعبير غير صالح');
+  }
+  var out=expr();
+  if(p<tk.length)throw new Error('تعبير زائد');
+  return out;
+}
+function evalC(src,ctx){return parse(src,ctx||{deg:true})}
+function evalR(src,x,deg,env){
+  var c={deg:!!deg,x:C(x,0)};
+  if(env){c.f=env.f;c.g=env.g}
+  var v=parse(src,c);
+  if(!R(v))throw new Error('النتيجة ليست عددا حقيقيا');
+  return v.re;
+}
+/* ---------- analyse numérique ---------- */
+function simpson(f,a,b,n){
+  if(n%2)n++;
+  var h=(b-a)/n,s=f(a)+f(b),i;
+  for(i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);
+  return s*h/3;
+}
+function integrate(f,a,b){
+  var n=200,prev=simpson(f,a,b,n),cur=0,tries=0;
+  do{ n*=2; cur=simpson(f,a,b,n); tries++;
+      if(tries>14)break;
+  }while(Math.abs(cur-prev)>1e-10*Math.max(1,Math.abs(cur)));
+  return cur;
+}
+function deriv(f,x0){
+  var h=Math.max(1e-6,Math.abs(x0)*1e-6);
+  return (8*(f(x0+h)-f(x0-h))-(f(x0+2*h)-f(x0-2*h)))/(12*h);
+}
+function solve(f,a,b){
+  var fa=f(a),fb=f(b);
+  if(fa===0)return a; if(fb===0)return b;
+  if(fa*fb>0){
+    var best=null,bd=Infinity,N=400;
+    for(var i=0;i<=N;i++){var x=a+(b-a)*i/N,v=Math.abs(f(x));if(v<bd){bd=v;best=x}}
+    if(bd>1e-6)throw new Error('لا يوجد تغيير في الإشارة داخل المجال');
+    a=best-Math.abs(b-a)/N; b=best+Math.abs(b-a)/N; fa=f(a); fb=f(b);
+    if(fa*fb>0)return best;
+  }
+  for(var k=0;k<200;k++){
+    var m=(a+b)/2,fm=f(m);
+    if(fm===0||(b-a)/2<1e-12)return m;
+    if(fa*fm<0){b=m;fb=fm}else{a=m;fa=fm}
+  }
+  return (a+b)/2;
+}
+function fmtNum(v){
+  if(!isFinite(v))return v>0?'∞':'-∞';
+  if(v!==0&&(Math.abs(v)>=1e13||Math.abs(v)<1e-9))return v.toExponential(8);
+  var r=parseFloat(v.toPrecision(12));
+  var n=Math.round(r);
+  if(Math.abs(r-n)<1e-9*Math.max(1,Math.abs(n)))r=n;
+  return String(r);
+}
+function frac(v){
+  if(!isFinite(v)||Math.abs(v)>1e6||v===0)return null;
+  var sign=v<0?-1:1,x=Math.abs(v),best=null;
+  for(var d=1;d<=64;d++){
+    var n=x*d; if(Math.abs(n-Math.round(n))<1e-9){
+      var nn=Math.round(n); if(nn<=999){best=sign*nn+'/'+d;break}
+    }
+  }
+  if(best&&!/\/1$/.test(best))return best;
+  return null;
+}
+function cfmt(z){
+  if(R(z))return fmtNum(z.re);
+  var im=z.im,re=z.re;
+  var ims=(Math.abs(Math.abs(im)-1)<1e-12?'':fmtNum(Math.abs(im)));
+  if(Math.abs(re)<1e-12)return (im<0?'-':'')+ims+'i';
+  return fmtNum(re)+(im<0?' − ':' + ')+ims+'i';
+}
+return {C:C,R:R,evalC:evalC,evalR:evalR,integrate:integrate,deriv:deriv,solve:solve,cfmt:cfmt,fmtNum:fmtNum,frac:frac,cabs:cabs};
+})();
+if(typeof module!=='undefined')module.exports=M4A;
+
+/* ===== Maths4all · interface des outils ===== */
+(function(){
+'use strict';
+var TOOLS=false, TAB='calc', GGAPP='graphing';
+var EXPR='', POS=0, ANS=0, MEM=0, DEG=true, HIST=[], RES=[], HPOS=-1;
+var fx='x^2', gx='', A='0', B='3', X0='1';
+function $(id){return document.getElementById(id)}
+function v(id){var e=$(id);return e?e.value:''}
+function disp(){
+  var e=EXPR.replace(/pi/g,'π').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+  if(!e)return '0';
+  return e.slice(0,POS)+'▏'+e.slice(POS);
+}
+function paint(){
+  var d=$('calcEx'); if(d)d.textContent=disp();
+  var m=$('calcDeg'); if(m)m.textContent=DEG?'DEG':'RAD';
+  var mm=$('calcMem'); if(mm)mm.textContent=(MEM?'M '+M4A.fmtNum(MEM):'');
+  var h=$('calcHist');
+  if(h)h.innerHTML=HIST.length?HIST.map(function(x,i){
+    return '<div class="h" onclick="__calcUse('+i+')"><b>'+x.r+'</b>'+x.e+'</div>'}).join('')
+    :'<p class="mu" style="margin:0">لا يوجد سجل بعد.</p>';
+}
+window.__calcIns=function(t){
+  t=String(t);
+  var map={'×':'*','÷':'/','−':'-','π':'pi'};
+  if(map[t])t=map[t];
+  if(t==='Ans'){t=M4A.fmtNum(ANS)}
+  EXPR=EXPR.slice(0,POS)+t+EXPR.slice(POS);POS+=t.length;paint();
+};
+window.__calcBack=function(){
+  if(POS>0){EXPR=EXPR.slice(0,POS-1)+EXPR.slice(POS);POS--}
+  paint();
+};
+window.__calcClear=function(){EXPR='';POS=0;var r=$('calcRes');if(r){r.textContent='';r.style.fontSize=''};paint()};
+window.__calcLeft=function(){if(POS>0){POS--;paint()}};
+window.__calcRight=function(){if(POS<EXPR.length){POS++;paint()}};
+window.__calcUp=function(){
+  if(!HIST.length)return;
+  HPOS=Math.min(HPOS+1,HIST.length-1);
+  EXPR=HIST[HPOS].r.replace(/ − /g,'-').replace(/ \+ /g,'+');POS=EXPR.length;paint();
+};
+window.__calcDown=function(){
+  if(HPOS<=0){HPOS=-1;EXPR='';POS=0;paint();return}
+  HPOS--;EXPR=HIST[HPOS].r.replace(/ − /g,'-').replace(/ \+ /g,'+');POS=EXPR.length;paint();
+};
+window.__calcDeg=function(){DEG=!DEG;paint()};
+window.__calcSign=function(){
+  if(!EXPR){EXPR='-';paint();return}
+  if(/^\(?-/.test(EXPR))EXPR=EXPR.replace(/^\(?-/,'');else EXPR='-('+EXPR+')';
+  paint();
+};
+window.__calcMem=function(op){
+  try{
+    var val=EXPR?M4A.evalC(EXPR,{deg:DEG}).re:ANS;
+    if(op==='c')MEM=0;else if(op==='+')MEM+=val;else if(op==='-')MEM-=val;
+    else if(op==='r'){EXPR+=M4A.fmtNum(MEM);paint();return}
+  }catch(e){}
+  paint();
+};
+
+function splitSpecial(src){
+  var m=/^\s*(integrate|int|∫|d)\s*\(([\s\S]*)\)\s*$/.exec(src);
+  if(!m)return null;
+  var body=m[2],depth=0,cur='',args=[];
+  for(var i=0;i<body.length;i++){
+    var ch=body.charAt(i);
+    if(ch==='(')depth++;
+    else if(ch===')')depth--;
+    if(ch===','&&depth===0){args.push(cur);cur=''}
+    else cur+=ch;
+  }
+  args.push(cur);
+  return {name:m[1],args:args.map(function(a){return a.trim()})};
+}
+window.__calcEq=function(){
+  if(!EXPR)return;
+  var out,r=$('calcRes');
+  try{
+    var sp=splitSpecial(EXPR);
+    if(sp){
+      var f=function(x){return M4A.evalR(sp.args[0],x,false)};
+      if(sp.name==='d'){
+        var x0=M4A.evalR(sp.args[1],0,false);
+        out=M4A.C(M4A.deriv(f,x0),0);
+      }else{
+        if(sp.args.length<3)throw new Error('اكتب: integrate(الدالة, a, b)');
+        var a=M4A.evalR(sp.args[1],0,false),b2=M4A.evalR(sp.args[2],0,false);
+        if(!(b2>a))throw new Error('يجب أن يكون الحد الأعلى أكبر من الأدنى');
+        out=M4A.C(M4A.integrate(f,a,b2),0);
+      }
+    }else out=M4A.evalC(EXPR,{deg:DEG});
+  }
+  catch(e){ r.style.fontSize='14px'; r.textContent=e.message; if(window.__tr)window.__tr(); return; }
+  ANS=M4A.R(out)?out.re:NaN;
+  HPOS=-1;
+  r.style.fontSize='';
+  var txt=M4A.cfmt(out);
+  var f=M4A.R(out)?M4A.frac(out.re):null;
+  if(f)txt+='  ('+f+')';
+  r.textContent=txt;
+  if(window.__tr)window.__tr();
+  HIST.unshift({e:disp(),r:M4A.cfmt(out)});HIST=HIST.slice(0,25);
+  EXPR=M4A.cfmt(out).replace(/ − /g,'-').replace(/ \+ /g,'+');POS=EXPR.length;
+  paint();
+};
+window.__calcUse=function(i){EXPR+=HIST[i].r;paint()};
+window.__toAnalysis=function(){ if(EXPR)fx=EXPR; TAB='ana'; window.__renderTools() };
+function fnFrom(src,env){return function(x){return M4A.evalR(src,x,DEG,env)}}
+function resultsHTML(){
+  if(!RES.length)return '<p class="mu" style="margin:0">اكتب الدالة واضغط أحد الأزرار.</p>';
+  return RES.map(function(r){return '<div class="rline"><span>'+r.k+'</span><b dir="ltr">'+r.v+'</b></div>'}).join('');
+}
+function push(k,val){RES.unshift({k:k,v:val});RES=RES.slice(0,12);window.__renderTools()}
+window.__anaDo=function(what){
+  fx=v('fx').trim();gx=v('gx').trim();A=v('a').trim()||'0';B=v('b').trim()||'1';X0=v('x0').trim()||'0';
+  var a=parseFloat(A),b=parseFloat(B),x0=parseFloat(X0);
+  try{
+    var f=fnFrom(fx),g=gx?fnFrom(gx):null;
+    if(what==='val')push('f('+X0+')',M4A.fmtNum(f(x0)));
+    else if(what==='der')push("f′("+X0+')',M4A.fmtNum(M4A.deriv(f,x0)));
+    else if(what==='int'){if(!(b>a))throw new Error('يجب أن يكون b أكبر من a');push('∫ من '+A+' إلى '+B,M4A.fmtNum(M4A.integrate(f,a,b)))}
+    else if(what==='root')push('حل f(x)=0 في ['+A+','+B+']',M4A.fmtNum(M4A.solve(f,a,b)));
+    else if(what==='area'){if(!g)throw new Error('أدخل g(x) أولا');push('∫ (f−g) من '+A+' إلى '+B,M4A.fmtNum(M4A.integrate(function(x){return f(x)-g(x)},a,b)))}
+    drawPlot();
+  }catch(e){push('خطأ',e.message)}
+};
+window.__anaClear=function(){RES=[];window.__renderTools()};
+window.__anaSample=function(){fx='x^2*sin(x)';gx='x';A='0';B='3.14159265358979';X0='1';window.__renderTools()};
+function drawPlot(){
+  var cv=$('plot');if(!cv)return;
+  var box=cv.parentElement,W=box.clientWidth-2,H=Math.max(240,Math.min(360,Math.round(W*0.55)));
+  var dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var a=parseFloat(A),b=parseFloat(B);if(!(b>a)){a=-5;b=5}
+  var f,g=null;
+  try{f=fnFrom(fx);if(gx)g=fnFrom(gx)}catch(e){return}
+  var N=600,ys=[];
+  for(var i=0;i<=N;i++){
+    var x=a+(b-a)*i/N,y=null;
+    try{y=f(x)}catch(e){y=null}
+    if(isFinite(y))ys.push(y);
+    if(g){try{var y2=g(x);if(isFinite(y2))ys.push(y2)}catch(e){}}
+  }
+  if(!ys.length)return;
+  var ymin=Math.min.apply(null,ys),ymax=Math.max.apply(null,ys);
+  if(ymin===ymax){ymin-=1;ymax+=1}
+  var pad=(ymax-ymin)*0.12;ymin-=pad;ymax+=pad;
+  var X=function(x){return (x-a)/(b-a)*W},Y=function(y){return H-(y-ymin)/(ymax-ymin)*H};
+  c.strokeStyle='#E8EEF7';c.lineWidth=1;
+  for(var k=0;k<=6;k++){var gx1=k/6*W;c.beginPath();c.moveTo(gx1,0);c.lineTo(gx1,H);c.stroke()}
+  for(var k2=0;k2<=6;k2++){var gy=k2/6*H;c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}
+  c.strokeStyle='#B7C4D4';c.lineWidth=1.4;
+  if(ymin<0&&ymax>0){c.beginPath();c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke()}
+  if(a<0&&b>0){c.beginPath();c.moveTo(X(0),0);c.lineTo(X(0),H);c.stroke()}
+  function curve(fn,color,w){
+    c.strokeStyle=color;c.lineWidth=w;c.lineJoin='round';c.beginPath();
+    var started=false,prevY=null;
+    for(var i=0;i<=N;i++){
+      var x=a+(b-a)*i/N,y;
+      try{y=fn(x)}catch(e){y=null}
+      if(!isFinite(y)){started=false;prevY=null;continue}
+      if(prevY!==null&&Math.abs(y-prevY)>(ymax-ymin)*0.5)started=false;
+      var px=X(x),py=Y(y);
+      if(py<-H||py>2*H){started=false;prevY=y;continue}
+      if(!started){c.moveTo(px,py);started=true}else c.lineTo(px,py);
+      prevY=y;
+    }
+    c.stroke();
+  }
+  if(g)curve(g,'#94A3B8',1.6);
+  curve(f,'#1B4B8F',2.4);
+  c.fillStyle='#5B7083';c.font='11px Inter,Cairo,sans-serif';
+  c.fillText('x: '+M4A.fmtNum(a)+' → '+M4A.fmtNum(b),8,14);
+  c.fillText('y: '+M4A.fmtNum(ymin)+' → '+M4A.fmtNum(ymax),8,H-8);
+}
+var GGAPPS=[['graphing','الدوال'],['geometry','الهندسة'],['3d','المجسمات'],['cas','CAS'],['scientific','علمية'],['classic','كاملة']];
+window.__ggbApp=function(a){GGAPP=a;window.__ggbInject&&window.__ggbInject()};
+window.__ggbInject=function(){
+  var wrap=$('ggbWrap');if(!wrap)return;
+  var w=Math.max(320,wrap.clientWidth-2),h=Math.max(460,wrap.clientHeight-2);
+  var lang=(typeof window.lang!=='undefined'&&window.lang==='ar')?'ar':'fr';
+  var params={appName:GGAPP,width:w,height:h,language:lang,showToolBar:true,showAlgebraInput:true,
+    showMenuBar:false,showResetIcon:true,enableLabelDrags:false,enableShiftDragZoom:true,
+    useBrowserForJS:true,borderColor:'#DCE6EC',appletOnLoad:function(api){window.__ggb=api;
+      var l=$('ggbLoad');if(l)l.style.display='none'}};
+  try{
+    if(window.__ggb&&window.__ggb.remove){try{window.__ggb.remove()}catch(e){}}
+    wrap.innerHTML='<div id="ggbApplet"></div><div id="ggbLoad">جارٍ تحميل GeoGebra…</div>';
+    new window.GGBApplet(params,true).inject('ggbApplet');
+  }catch(e){var l=$('ggbLoad');if(l)l.textContent='تعذر تحميل GeoGebra.'}
+};
+function ggbBoot(){
+  if(window.GGBApplet){window.__ggbInject();return}
+  var s=document.createElement('script');
+  s.src='https://www.geogebra.org/apps/deployggb.js';
+  s.onload=function(){window.__ggbInject()};
+  s.onerror=function(){var l=$('ggbLoad');if(l)l.textContent='تعذر تحميل GeoGebra. تحقق من الاتصال.'};
+  document.head.appendChild(s);
+}
+function K(sub,label,cls,act){
+  return '<button class="'+cls+'" onclick="'+act+'">'+(sub?'<i class="sub '+sub[1]+'">'+sub[0]+'</i>':'<i class="sub"></i>')+label+'</button>';
+}
+function calcHTML(){
+  var row=function(arr){return arr.map(function(k){return K(k[0],k[1],k[2],k[3])}).join('')};
+  return '<div class="tv2"><div>'
+   +'<div class="calcbody">'
+   +'<div class="cstop"><div class="brand">CASIO</div><div class="model">fx-991ES <span>PLUS</span></div>'
+   +'<div class="nat">NATURAL-V.P.A.M.</div><div class="solar"></div></div>'
+   +'<div class="lcd"><div class="ind"><span id="calcDeg">D</span><span id="calcMem"></span><span id="calcShift">R</span></div>'
+   +'<div class="ex" id="calcEx">0</div><div class="res" id="calcRes"></div></div>'
+   +'<div class="keys">'
+   +row([['SHIFT','SHIFT','k-shift','__calcDeg()'],['ALPHA','ALPHA','k-alpha','__calcSign()'],
+         ['','◀','k-nav','__calcLeft()'],['','▲','k-nav','__calcUp()'],['MODE','MODE','k-fn2','__calcTab()']])
+   +row([['','CALC','k-fn2','__toAnalysis()'],['∫dx','∫dx','k-fn2',"__calcIns('integrate(')"],
+         ['','▶','k-nav','__calcRight()'],['','▼','k-nav','__calcDown()'],['ON','ON','k-on','__calcClear()']])
+   +row([['x⁻¹','x⁻¹','k-fn',"__calcIns('1/(')"],['√','√','k-fn',"__calcIns('sqrt(')"],['x²','x²','k-fn',"__calcIns('^2')"],['xʸ','xʸ','k-fn',"__calcIns('^')"],['log','log','k-fn',"__calcIns('log(')"]])
+   +row([['ln','ln','k-fn',"__calcIns('ln(')"],['(-)','(−)','k-fn',"__calcIns('-')"],['i','i','k-fn',"__calcIns('i')"],['sin','sin','k-fn',"__calcIns('sin(')"],['cos','cos','k-fn',"__calcIns('cos(')"]])
+   +row([['tan','tan','k-fn',"__calcIns('tan(')"],['π','π','k-fn',"__calcIns('π')"],['e','e','k-fn',"__calcIns('e')"],['(','(','k-fn',"__calcIns('(')"],[')',')','k-fn',"__calcIns(')')"]])
+   +row([['7','7','k-num','__calcIns(7)'],['8','8','k-num','__calcIns(8)'],['9','9','k-num','__calcIns(9)'],['DEL','DEL','k-del','__calcBack()'],['AC','AC','k-del','__calcClear()']])
+   +row([['4','4','k-num','__calcIns(4)'],['5','5','k-num','__calcIns(5)'],['6','6','k-num','__calcIns(6)'],['×','×','k-op',"__calcIns('×')"],['÷','÷','k-op',"__calcIns('÷')"]])
+   +row([['1','1','k-num','__calcIns(1)'],['2','2','k-num','__calcIns(2)'],['3','3','k-num','__calcIns(3)'],['+','+','k-op',"__calcIns('+')"],['−','−','k-op',"__calcIns('−')"]])
+   +row([['0','0','k-num','__calcIns(0)'],['.','.','k-num',"__calcIns('.')"],['Ans','Ans','k-fn',"__calcIns('Ans')"],['M+','M+','k-fn',"__calcMem('+')"],['=','=','k-eq','__calcEq()']])
+   +'</div></div>'
+   +'<div class="row" style="margin-top:10px"><span class="mu">◀ ▶ لتحريك المؤشر، ▲ ▼ للسجل، SHIFT لـ DEG/RAD، MODE للتحليل · التكامل: integrate(x^2,0,1) والمشتقة: d(x^2,3) — بالراديان</span></div></div>'
+   +'<div><div class="hist"><h3>السجل</h3><div id="calcHist"></div></div></div></div>';
+}
+window.__calcTab=function(){window.__toolsTab('ana')};
+function anaHTML(){
+  return '<div class="card">'
+   +'<div class="grid2"><div><label>f(x) =</label><input id="fx" value="'+fx.replace(/"/g,'&quot;')+'" placeholder="مثال: x^2*sin(x)" dir="ltr"></div>'
+   +'<div><label>g(x) = (اختياري)</label><input id="gx" value="'+gx.replace(/"/g,'&quot;')+'" placeholder="لحساب المساحة بين منحنيين" dir="ltr"></div></div>'
+   +'<div class="grid3" style="margin-top:10px"><div><label>a</label><input id="a" value="'+A+'" dir="ltr"></div>'
+   +'<div><label>b</label><input id="b" value="'+B+'" dir="ltr"></div>'
+   +'<div><label>x₀</label><input id="x0" value="'+X0+'" dir="ltr"></div></div>'
+   +'<div class="row" style="margin-top:12px">'
+   +'<button class="p" onclick="__anaDo(\'int\')">∫ التكامل المحدد</button>'
+   +'<button onclick="__anaDo(\'der\')">f′(x₀) المشتقة</button>'
+   +'<button onclick="__anaDo(\'root\')">f(x)=0 الجذر</button>'
+   +'<button onclick="__anaDo(\'val\')">f(x₀) القيمة</button>'
+   +'<button onclick="__anaDo(\'area\')">المساحة بين f و g</button>'
+   +'<button onclick="__anaSample()">مثال</button>'
+   +'<button onclick="__anaClear()">مسح النتائج</button></div></div>'
+   +'<div class="card"><h3 style="margin:0 0 8px">النتائج</h3><div id="anaRes">'+resultsHTML()+'</div></div>'
+   +'<div class="card" style="padding:10px"><div id="plotBox"><canvas id="plot"></canvas></div>'
+   +'<div class="mu" style="margin-top:6px">المنحنى الأزرق f، والرمادي g، والمجال من a إلى b.</div></div>';
+}
+function ggbHTML(){
+  return '<div class="ggbar">'+GGAPPS.map(function(a){
+    return '<button class="'+(GGAPP===a[0]?'on':'')+'" onclick="__ggbApp(\''+a[0]+'\')">'+a[1]+'</button>'}).join('')
+   +'<span class="mu" style="margin-inline-start:auto">GeoGebra · يحتاج اتصالا في أول تحميل</span></div>'
+   +'<div id="ggbWrap" style="height:'+Math.max(480,Math.min(700,(window.innerHeight||700)-230))+'px"><div id="ggbApplet"></div><div id="ggbLoad">جارٍ تحميل GeoGebra…</div></div>';
+}
+window.__toolsTab=function(t){TAB=t;window.__renderTools()};
+window.__calcTabSet=function(t){TAB=t};
+window.__renderTools=function(){
+  var app=$('app');if(!app)return;
+  var body=TAB==='calc'?calcHTML():(TAB==='ana'?anaHTML():ggbHTML());
+  app.innerHTML='<div class="hd"><div><h2>الآلة الحاسبة العلمية</h2><div class="mu">تكامل، أعداد مركبة، تحليل عددي، و GeoGebra</div></div>'
+   +'<button onclick="__hubBack()">← أدوات الرياضيات</button></div>'
+   +'<div class="seg" style="max-width:520px;margin-bottom:14px">'
+   +'<button class="'+(TAB==='calc'?'on':'')+'" onclick="__toolsTab(\'calc\')">الآلة الحاسبة</button>'
+   +'<button class="'+(TAB==='ana'?'on':'')+'" onclick="__toolsTab(\'ana\')">التحليل العددي</button>'
+   +'<button class="'+(TAB==='ggb'?'on':'')+'" onclick="__toolsTab(\'ggb\')">GeoGebra</button></div>'+body;
+  if(TAB==='calc')paint();
+  if(TAB==='ana')setTimeout(drawPlot,40);
+  if(TAB==='ggb')setTimeout(ggbBoot,30);
+  if(window.__tr)window.__tr();
+};
+window.__openTools=function(t){TOOLS=true;TAB=t||'calc';render()};
+window.__toolsOn=function(){return TOOLS};
+window.__toolsClose=function(){TOOLS=false;if(window.__ggb&&window.__ggb.remove){try{window.__ggb.remove()}catch(e){}}render()};
+/* الأدوات صارت داخل فضاء التلميذ */
+})();
+
+/* ===== Maths4all · étude de fonction : noyau symbolique ===== */
+var AST=(function(){
+'use strict';
+var FNS=['asin','acos','atan','sinh','cosh','tanh','sqrt','cbrt','ln','log','exp','abs','sin','cos','tan'];
+function tok(s){
+  var t=[],i=0;
+  while(i<s.length){
+    var c=s[i];
+    if(c===' '){i++;continue}
+    if(/[0-9.]/.test(c)){var j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      var n=parseFloat(s.slice(i,j));if(isNaN(n))throw new Error('رقم غير صالح');
+      t.push({t:'num',v:n});i=j;continue}
+    if(/[a-zA-Z]/.test(c)){
+      var k=i;while(k<s.length&&/[a-zA-Z]/.test(s[k]))k++;
+      var w=s.slice(i,k).toLowerCase();
+      if(w==='x'){t.push({t:'var'});i=k;continue}
+      if(w==='pi'){t.push({t:'num',v:Math.PI});i=k;continue}
+      if(w==='e'){t.push({t:'num',v:Math.E});i=k;continue}
+      var m=null;
+      for(var a=0;a<FNS.length;a++)if(w===FNS[a]){m=FNS[a];break}
+      if(!m)throw new Error('دالة غير معروفة: '+w);
+      t.push({t:'fn',v:m});i=k;continue;
+    }
+    if('+-*/^()'.indexOf(c)>=0){t.push({t:'op',v:c});i++;continue}
+    throw new Error('رمز غير مسموح: '+c);
+  }
+  return t;
+}
+function parse(src){
+  var tk=tok(src),p=0;
+  function peek(){return tk[p]} function next(){return tk[p++]}
+  function expr(){
+    var v=term();
+    while(peek()&&peek().t==='op'&&(peek().v==='+'||peek().v==='-')){var o=next().v;v={t:'op',o:o,l:v,r:term()}}
+    return v;
+  }
+  function term(){
+    var v=un();
+    for(;;){
+      var k=peek();
+      if(k&&k.t==='op'&&(k.v==='*'||k.v==='/')){var o=next().v;v={t:'op',o:o,l:v,r:un()};continue}
+      if(k&&(k.t==='num'||k.t==='var'||k.t==='fn'||(k.t==='op'&&k.v==='('))){v={t:'op',o:'*',l:v,r:un()};continue}
+      break;
+    }
+    return v;
+  }
+  function un(){
+    var k=peek();
+    if(k&&k.t==='op'&&k.v==='-'){next();return {t:'neg',a:un()}}
+    if(k&&k.t==='op'&&k.v==='+'){next();return un()}
+    return pw();
+  }
+  function pw(){
+    var b=at(),k=peek();
+    if(k&&k.t==='op'&&k.v==='^'){next();return {t:'op',o:'^',l:b,r:un()}}
+    return b;
+  }
+  function at(){
+    var k=next();
+    if(!k)throw new Error('تعبير ناقص');
+    if(k.t==='num')return {t:'num',v:k.v};
+    if(k.t==='var')return {t:'var'};
+    if(k.t==='op'&&k.v==='('){var v=expr();var c=next();if(!c||c.v!==')')throw new Error('قوس غير مغلق');return v}
+    if(k.t==='fn'){
+      var nx=peek(),arg;
+      if(nx&&nx.t==='op'&&nx.v==='('){next();arg=expr();var c2=next();if(!c2||c2.v!==')')throw new Error('قوس غير مغلق')}
+      else arg=un();
+      return {t:'fn',n:k.v,a:arg};
+    }
+    throw new Error('تعبير غير صالح');
+  }
+  var out=expr();
+  if(p<tk.length)throw new Error('تعبير زائد');
+  return out;
+}
+function ev(n,x){
+  switch(n.t){
+    case 'num':return n.v;
+    case 'var':return x;
+    case 'neg':return -ev(n.a,x);
+    case 'op':
+      var a=ev(n.l,x),b=ev(n.r,x);
+      switch(n.o){case '+':return a+b;case '-':return a-b;case '*':return a*b;case '/':return a/b;case '^':return Math.pow(a,b)}
+      break;
+    case 'fn':
+      var u=ev(n.a,x);
+      switch(n.n){
+        case 'sin':return Math.sin(u);case 'cos':return Math.cos(u);case 'tan':return Math.tan(u);
+        case 'asin':return Math.asin(u);case 'acos':return Math.acos(u);case 'atan':return Math.atan(u);
+        case 'sinh':return Math.sinh(u);case 'cosh':return Math.cosh(u);case 'tanh':return Math.tanh(u);
+        case 'sqrt':return Math.sqrt(u);case 'cbrt':return Math.cbrt(u);
+        case 'ln':return Math.log(u);case 'log':return Math.log10(u);case 'exp':return Math.exp(u);
+        case 'abs':return Math.abs(u);
+      }
+  }
+  throw new Error('تعذر الحساب');
+}
+/* --- simplification --- */
+function num(n){return n.t==='num'}
+function isN(n,v){return n.t==='num'&&Math.abs(n.v-v)<1e-15}
+function simp(n){
+  if(n.t==='num'||n.t==='var')return n;
+  if(n.t==='neg'){var a=simp(n.a);if(num(a))return {t:'num',v:-a.v};if(a.t==='neg')return a.a;return {t:'neg',a:a}}
+  if(n.t==='fn')return {t:'fn',n:n.n,a:simp(n.a)};
+  var l=simp(n.l),r=simp(n.r);
+  if(num(l)&&num(r)){
+    var v=ev({t:'op',o:n.o,l:l,r:r},0);
+    if(isFinite(v))return {t:'num',v:v};
+  }
+  switch(n.o){
+    case '+':
+      if(isN(l,0))return r; if(isN(r,0))return l;
+      break;
+    case '-':
+      if(isN(r,0))return l; if(isN(l,0))return {t:'neg',a:r};
+      break;
+    case '*':
+      if(isN(l,0)||isN(r,0))return {t:'num',v:0};
+      if(isN(l,1))return r; if(isN(r,1))return l;
+      if(isN(l,-1))return {t:'neg',a:r}; if(isN(r,-1))return {t:'neg',a:l};
+      if(l.t==='neg'||r.t==='neg'){
+        var p=l.t==='neg'?{t:'op',o:'*',l:l.a,r:r}:{t:'op',o:'*',l:l,r:r.a};
+        return {t:'neg',a:simp(p)};
+      }
+      break;
+    case '/':
+      if(isN(l,0))return {t:'num',v:0};
+      if(isN(r,1))return l;
+      break;
+    case '^':
+      if(isN(r,1))return l; if(isN(r,0))return {t:'num',v:1};
+      break;
+  }
+  return {t:'op',o:n.o,l:l,r:r};
+}
+/* --- dérivation --- */
+function d(n){
+  switch(n.t){
+    case 'num':return {t:'num',v:0};
+    case 'var':return {t:'num',v:1};
+    case 'neg':return {t:'neg',a:d(n.a)};
+    case 'op':
+      var u=n.l,v=n.r;
+      if(n.o==='+')return {t:'op',o:'+',l:d(u),r:d(v)};
+      if(n.o==='-')return {t:'op',o:'-',l:d(u),r:d(v)};
+      if(n.o==='*')return {t:'op',o:'+',l:{t:'op',o:'*',l:d(u),r:v},r:{t:'op',o:'*',l:u,r:d(v)}};
+      if(n.o==='/')return {t:'op',o:'/',l:{t:'op',o:'-',l:{t:'op',o:'*',l:d(u),r:v},r:{t:'op',o:'*',l:u,r:d(v)}},r:{t:'op',o:'^',l:v,r:{t:'num',v:2}}};
+      if(n.o==='^'){
+        if(v.t==='num'){
+          return {t:'op',o:'*',l:{t:'op',o:'*',l:{t:'num',v:v.v},r:{t:'op',o:'^',l:u,r:{t:'num',v:v.v-1}}},r:d(u)};
+        }
+        /* u^v = e^(v ln u) */
+        var exp={t:'op',o:'*',l:v,r:{t:'fn',n:'ln',a:u}};
+        return {t:'op',o:'*',l:{t:'fn',n:'exp',a:exp},r:d(exp)};
+      }
+      break;
+    case 'fn':
+      var a=n.a,da=d(a);
+      var mul=function(k){return {t:'op',o:'*',l:{t:'num',v:k},r:da}};
+      switch(n.n){
+        case 'sin':return {t:'op',o:'*',l:{t:'fn',n:'cos',a:a},r:da};
+        case 'cos':return {t:'neg',a:{t:'op',o:'*',l:{t:'fn',n:'sin',a:a},r:da}};
+        case 'tan':return {t:'op',o:'*',l:{t:'op',o:'/',l:{t:'num',v:1},r:{t:'op',o:'^',l:{t:'fn',n:'cos',a:a},r:{t:'num',v:2}}},r:da};
+        case 'ln':return {t:'op',o:'/',l:da,r:a};
+        case 'log':return {t:'op',o:'/',l:da,r:{t:'op',o:'*',l:a,r:{t:'num',v:Math.LN10}}};
+        case 'exp':return {t:'op',o:'*',l:{t:'fn',n:'exp',a:a},r:da};
+        case 'sqrt':return {t:'op',o:'/',l:da,r:{t:'op',o:'*',l:{t:'num',v:2},r:{t:'fn',n:'sqrt',a:a}}};
+        case 'atan':return {t:'op',o:'/',l:da,r:{t:'op',o:'+',l:{t:'num',v:1},r:{t:'op',o:'^',l:a,r:{t:'num',v:2}}}};
+        case 'asin':return {t:'op',o:'/',l:da,r:{t:'fn',n:'sqrt',a:{t:'op',o:'-',l:{t:'num',v:1},r:{t:'op',o:'^',l:a,r:{t:'num',v:2}}}}};
+        case 'acos':return {t:'neg',a:{t:'op',o:'/',l:da,r:{t:'fn',n:'sqrt',a:{t:'op',o:'-',l:{t:'num',v:1},r:{t:'op',o:'^',l:a,r:{t:'num',v:2}}}}}};
+        case 'sinh':return {t:'op',o:'*',l:{t:'fn',n:'cosh',a:a},r:da};
+        case 'cosh':return {t:'op',o:'*',l:{t:'fn',n:'sinh',a:a},r:da};
+        case 'tanh':return {t:'op',o:'/',l:da,r:{t:'op',o:'^',l:{t:'fn',n:'cosh',a:a},r:{t:'num',v:2}}};
+        case 'cbrt':return {t:'op',o:'/',l:da,r:{t:'op',o:'*',l:{t:'num',v:3},r:{t:'op',o:'^',l:{t:'fn',n:'cbrt',a:a},r:{t:'num',v:2}}}};
+        case 'abs':throw new Error('مشتقة القيمة المطلقة غير مدعومة');
+      }
+  }
+  throw new Error('مشتقة غير مدعومة');
+}
+/* --- affichage --- */
+function fmt(v){
+  if(!isFinite(v))return v>0?'+∞':'−∞';
+  var r=parseFloat(v.toPrecision(10));
+  var n=Math.round(r);
+  if(Math.abs(r-n)<1e-10)r=n;
+  return String(r).replace('-','−');
+}
+function str(n,prec){
+  prec=prec||0;
+  var s;
+  switch(n.t){
+    case 'num':s=fmt(n.v);break;
+    case 'var':s='x';break;
+    case 'neg':s='−'+str(n.a,3);break;
+    case 'fn':s=(n.n==='abs')?('|'+str(n.a)+'|'):(n.n+'('+str(n.a)+')');break;
+    case 'op':
+      var po={ '+':1,'-':1,'*':2,'/':2,'^':3 }[n.o];
+      var l=str(n.l,po),r=str(n.r,po+(n.o==='-'||n.o==='/'||n.o==='^'?1:0));
+      if(n.o==='*'){s=l+'×'+r}
+      else if(n.o==='/'){s=l+'/'+r}
+      else if(n.o==='^'){s=l+'^'+r}
+      else if(n.o==='+'&&n.r&&n.r.t==='neg'){s=l+' − '+str(n.r.a,po)}
+      else s=l+' '+n.o+' '+r;
+      if(po<prec)s='('+s+')';
+      break;
+  }
+  return s;
+}
+return {parse:parse,ev:ev,d:d,simp:simp,str:str,fmt:fmt};
+})();
+
+
+/* ===== Maths4all · étude complète d'une fonction ===== */
+var ANA=(function(AST){
+'use strict';
+var XMIN=-60,XMAX=60,N=24000;
+function ev(n,x){try{return AST.ev(n,x)}catch(e){return NaN}}
+function ok(v){return typeof v==='number'&&isFinite(v)}
+function constraints(n,acc){
+  acc=acc||[];
+  if(!n||typeof n!=='object')return acc;
+  if(n.t==='op'){if(n.o==='/')acc.push({k:'neq',node:n.r});constraints(n.l,acc);constraints(n.r,acc)}
+  else if(n.t==='fn'){
+    if(n.n==='sqrt')acc.push({k:'ge',node:n.a});
+    else if(n.n==='ln'||n.n==='log')acc.push({k:'gt',node:n.a});
+    else if(n.n==='tan')acc.push({k:'neq',node:{t:'fn',n:'cos',a:n.a}});
+    else if(n.n==='asin'||n.n==='acos')acc.push({k:'in',node:n.a});
+    constraints(n.a,acc);
+  }else if(n.t==='neg')constraints(n.a,acc);
+  return acc;
+}
+function roots(node,lo,hi){
+  lo=lo===undefined?XMIN:lo;hi=hi===undefined?XMAX:hi;
+  var res=[],px=lo,py=ev(node,lo);
+  for(var i=1;i<=N;i++){
+    var x=lo+(hi-lo)*i/N,y=ev(node,x);
+    if(ok(py)&&ok(y)){
+      if(py===0)res.push(px);
+      else if(py*y<0){
+        var a=px,b=x,fa=py;
+        for(var k=0;k<70;k++){var m=(a+b)/2,fm=ev(node,m);if(!ok(fm))break;if(fa*fm<=0)b=m;else{a=m;fa=fm}}
+        res.push((a+b)/2);
+      }
+    }
+    px=x;py=y;
+  }
+  res.sort(function(p,q){return p-q});
+  var out=[];
+  res.forEach(function(r){if(!out.length||Math.abs(r-out[out.length-1])>1e-6)out.push(r)});
+  return out;
+}
+function intervalSet(pred){
+  var segs=[],start=null;
+  for(var i=0;i<=N;i++){
+    var x=XMIN+(XMAX-XMIN)*i/N,good=pred(x);
+    if(good&&start===null)start=x;
+    if(!good&&start!==null){segs.push([start,x]);start=null}
+  }
+  if(start!==null)segs.push([start,XMAX]);
+  return segs.map(function(s,i){return {a:(i===0&&s[0]<=XMIN+1e-9)?-Infinity:s[0],b:(i===segs.length-1&&s[1]>=XMAX-1e-9)?Infinity:s[1]}});
+}
+function setFor(c){
+  if(c.k==='neq'){
+    var rs=roots(c.node),out=[{a:-Infinity,b:Infinity}];
+    rs.forEach(function(r){
+      var nx=[];
+      out.forEach(function(s){if(r>s.a&&r<s.b){nx.push({a:s.a,b:r});nx.push({a:r,b:s.b})}else nx.push(s)});
+      out=nx;
+    });
+    return out;
+  }
+  if(c.k==='ge'||c.k==='gt'){
+    var rr=roots(c.node),pts=[-Infinity].concat(rr).concat([Infinity]),out2=[];
+    for(var i=0;i<pts.length-1;i++){
+      var a=pts[i],b=pts[i+1];
+      var mid=(a===-Infinity)?(b-1):(b===Infinity?(a+1):(a+b)/2);
+      var val=ev(c.node,mid);
+      if(ok(val)&&(c.k==='ge'?val>=0:val>0))out2.push({a:a,b:b});
+    }
+    return out2;
+  }
+  if(c.k==='in')return intervalSet(function(x){var v=ev(c.node,x);return ok(v)&&Math.abs(v)<=1});
+  return [{a:-Infinity,b:Infinity}];
+}
+function inter(s1,s2){
+  var out=[];
+  s1.forEach(function(u){s2.forEach(function(v){
+    var a=Math.max(u.a,v.a),b=Math.min(u.b,v.b);
+    if(b-a>1e-9)out.push({a:a,b:b});
+  })});
+  return out.sort(function(p,q){return p.a-q.a});
+}
+function domainOf(node){
+  var set=[{a:-Infinity,b:Infinity}];
+  constraints(node).forEach(function(c){set=inter(set,setFor(c))});
+  return set;
+}
+function fnum(v){
+  if(!isFinite(v))return v>0?'+∞':'−∞';
+  var r=parseFloat(v.toPrecision(6)),n=Math.round(r);
+  if(Math.abs(r-n)<1e-7)r=n;
+  return String(r).replace('-','−').replace('.',',');
+}
+
+/* ---- affichage lisible de la dérivée : développement du numérateur ---- */
+function pExpand(n){
+  if(n.t==='num')return [n.v];
+  if(n.t==='var')return [0,1];
+  if(n.t==='neg'){var a=pExpand(n.a);return a? a.map(function(c){return -c}):null}
+  if(n.t==='fn')return null;
+  var A=pExpand(n.l),B=pExpand(n.r);
+  if(n.o==='/'){
+    if(!A||!B)return null;
+    if(B.length>1)return null;
+    if(Math.abs(B[0])<1e-12)return null;
+    return A.map(function(c){return c/B[0]});
+  }
+  if(!A||!B)return null;
+  var i,j,out;
+  if(n.o==='+'||n.o==='-'){
+    var L=Math.max(A.length,B.length);out=[];
+    for(i=0;i<L;i++)out.push((A[i]||0)+(n.o==='+'?(B[i]||0):-(B[i]||0)));
+    return out;
+  }
+  if(n.o==='*'){
+    out=[];for(i=0;i<A.length+B.length-1;i++)out.push(0);
+    for(i=0;i<A.length;i++)for(j=0;j<B.length;j++)out[i+j]+=A[i]*B[j];
+    return out;
+  }
+  if(n.o==='^'){
+    var k;
+    if(B.length===1)k=B[0];
+    else if(B.length===2&&Math.abs(B[1])<1e-12)k=B[0];
+    else return null;
+    if(Math.abs(k-Math.round(k))>1e-12)return null;
+    k=Math.round(k);if(k<0||k>12)return null;
+    out=[1];
+    for(var q=0;q<k;q++){
+      var tmp=[];for(i=0;i<out.length+A.length-1;i++)tmp.push(0);
+      for(i=0;i<out.length;i++)for(j=0;j<A.length;j++)tmp[i+j]+=out[i]*A[j];
+      out=tmp;
+    }
+    return out;
+  }
+  return null;
+}
+function pStr(c){
+  var terms=[],i,n=c.length;
+  for(i=n-1;i>=0;i--){
+    var v=c[i];if(Math.abs(v)<1e-12)continue;
+    var coef=(i===0)?Math.abs(v):(Math.abs(Math.abs(v)-1)<1e-12?'':AST.fmt(Math.abs(v))+'×');
+    var pw=(i===0)?'':(i===1?'x':'x^'+i);
+    terms.push({s:coef+pw,sign:v<0});
+  }
+  if(!terms.length)return '0';
+  var out=(terms[0].sign?'−':'')+terms[0].s;
+  for(i=1;i<terms.length;i++)out+=(terms[i].sign?' − ':' + ')+terms[i].s;
+  return out;
+}
+function niceD(n){
+  try{
+    if(n.t==='op'&&n.o==='/'){
+      var num=pExpand(n.l);
+      if(num){
+        var s=pStr(num);
+        var terms=0;for(var i=0;i<num.length;i++)if(Math.abs(num[i])>1e-12)terms++;
+        var ds=AST.str(n.r);
+        if(n.r.t==='op'&&(n.r.o==='*'||n.r.o==='+'||n.r.o==='-'))ds='('+ds+')';
+        return (terms>1?'('+s+')':s)+'/'+ds;
+      }
+      return AST.str(n);
+    }
+    var all=pExpand(n);
+    if(all)return pStr(all);
+  }catch(e){}
+  return AST.str(n);
+}
+
+function interText(set,node){
+  if(!set.length)return '∅';
+  return set.map(function(s){
+    var left,right;
+    if(s.a===-Infinity)left=']';
+    else{var va=node?ev(node,s.a):NaN;left=isFinite(va)?'[':']'}
+    if(s.b===Infinity)right='[';
+    else{var vb=node?ev(node,s.b):NaN;right=isFinite(vb)?']':'['}
+    return left+(s.a===-Infinity?'−∞':fnum(s.a))+'; '+(s.b===Infinity?'+∞':fnum(s.b))+right;
+  }).join(' ∪ ');
+}
+function limInf(node,sg){
+  var vals=[2,3,4,5,6,7].map(function(k){return ev(node,sg*Math.pow(10,k))});
+  var last=vals[vals.length-1],prev=vals[vals.length-2];
+  if(last===Infinity||last===-Infinity)return {v:last,txt:last>0?'+∞':'−∞'};
+  if(!isFinite(last)){
+    for(var i=vals.length-2;i>=0;i--){if(isFinite(vals[i])){last=vals[i];prev=vals[i-1];break}}
+    if(!isFinite(last))return {v:NaN,txt:'غير معرّفة'};
+  }
+  var diff=Math.abs(last-prev);
+  if(isFinite(prev)&&diff>0.05*Math.max(1,Math.abs(last)))
+    return {v:last>prev?Infinity:-Infinity,txt:last>prev?'+∞':'−∞'};
+  if(Math.abs(last)<1e-2)return {v:0,txt:'0'};
+  return {v:last,txt:fnum(last)};
+}
+function limSide(node,a,dir){
+  var vals=[1e-2,1e-3,1e-4,1e-5,1e-6].map(function(e){return ev(node,a+dir*e)});
+  var last=vals[vals.length-1],prev=vals[vals.length-2];
+  if(last===Infinity||last===-Infinity)return {v:last,txt:last>0?'+∞':'−∞'};
+  if(!isFinite(last)){
+    for(var i=vals.length-2;i>=0;i--){if(isFinite(vals[i])){last=vals[i];prev=vals[i-1];break}}
+    if(!isFinite(last))return {v:NaN,txt:'غير معرّفة'};
+  }
+  var diff=Math.abs(last-prev);
+  if(isFinite(prev)&&diff>0.05*Math.max(1,Math.abs(last)))
+    return {v:last>prev?Infinity:-Infinity,txt:last>prev?'+∞':'−∞'};
+  if(Math.abs(last)<1e-2)return {v:0,txt:'0'};
+  return {v:last,txt:fnum(last)};
+}
+function asymptotes(node){
+  var out=[];
+  [1,-1].forEach(function(sg){
+    var s=sg>0?'+∞':'−∞';
+    var av=limInf({t:'op',o:'/',l:node,r:{t:'var'}},sg);
+    if(!ok(av.v))return;
+    var a=Math.round(av.v*1e3)/1e3;
+    if(Math.abs(a)<1e-4){
+      var b=limInf(node,sg);
+      if(ok(b.v))out.push({type:'h',txt:'مقارب أفقي: y = '+fnum(b.v)+' بجوار '+s});
+      return;
+    }
+    var bx=[3,4,5,6].map(function(k){var x=sg*Math.pow(10,k);return ev(node,x)-a*x});
+    var lb=bx[bx.length-1];
+    if(ok(lb)&&Math.abs(lb-bx[bx.length-2])<1e-2*Math.max(1,Math.abs(lb))){
+      var b2=Math.round(lb*1e3)/1e3;
+      var ax=(Math.abs(a-1)<1e-9)?'x':(Math.abs(a+1)<1e-9?'−x':fnum(a)+'x');
+      var btxt=(Math.abs(b2)<1e-9)?'':((b2>0?' + ':' − ')+fnum(Math.abs(b2)));
+      out.push({type:'o',txt:'مقارب مائل: y = '+ax+btxt+' بجوار '+s});
+    }
+  });
+  return out;
+}
+function linear(n){
+  var s=AST.simp(n);
+  function walk(t){
+    if(t.t==='num')return {k:0,m:t.v};
+    if(t.t==='var')return {k:1,m:0};
+    if(t.t==='neg'){var u=walk(t.a);return u?{k:-u.k,m:-u.m}:null}
+    if(t.t==='op'&&(t.o==='+'||t.o==='-')){
+      var a=walk(t.l),b=walk(t.r);if(!a||!b)return null;
+      return t.o==='+'?{k:a.k+b.k,m:a.m+b.m}:{k:a.k-b.k,m:a.m-b.m};
+    }
+    if(t.t==='op'&&t.o==='*'){
+      var a2=walk(t.l),b2=walk(t.r);
+      if(a2&&b2){if(a2.k===0)return {k:b2.k*a2.m,m:b2.m*a2.m};if(b2.k===0)return {k:a2.k*b2.m,m:a2.m*b2.m}}
+      return null;
+    }
+    if(t.t==='op'&&t.o==='/'){
+      var a3=walk(t.l),b3=walk(t.r);
+      if(a3&&b3&&b3.k===0)return {k:a3.k/b3.m,m:a3.m/b3.m};
+      return null;
+    }
+    return null;
+  }
+  return walk(s);
+}
+function primitive(n){
+  var K=function(v){return {t:'num',v:v}},X={t:'var'};
+  var mul=function(a,b){return AST.simp({t:'op',o:'*',l:a,r:b})};
+  var div=function(a,b){return AST.simp({t:'op',o:'/',l:a,r:b})};
+  var pw=function(a,b){return AST.simp({t:'op',o:'^',l:a,r:b})};
+  var F=function(nm,a){return {t:'fn',n:nm,a:a}};
+  function go(t){
+    if(t.t==='num')return mul(K(t.v),X);
+    if(t.t==='var')return div(pw(X,K(2)),K(2));
+    if(t.t==='neg'){var u=go(t.a);return u?{t:'neg',a:u}:null}
+    if(t.t==='op'&&(t.o==='+'||t.o==='-')){var a=go(t.l),b=go(t.r);if(!a||!b)return null;return {t:'op',o:t.o,l:a,r:b}}
+    if(t.t==='op'&&t.o==='*'){
+      var lc=linear(t.l),rc=linear(t.r);
+      if(lc&&lc.k===0){var g=go(t.r);return g?mul(K(lc.m),g):null}
+      if(rc&&rc.k===0){var g2=go(t.l);return g2?mul(K(rc.m),g2):null}
+      return null;
+    }
+    if(t.t==='op'&&t.o==='/'){
+      var lc2=linear(t.l),rc2=linear(t.r);
+      if(lc2&&lc2.k===0&&rc2&&rc2.k===0)return mul(K(lc2.m/rc2.m),X);
+      if(rc2&&rc2.k===0){var g3=go(t.l);return g3?mul(K(1/rc2.m),g3):null}
+      if(lc2&&lc2.k===0&&lc2.m===1&&rc2&&rc2.k!==0)return mul(K(1/rc2.k),F('ln',F('abs',t.r)));
+      return null;
+    }
+    if(t.t==='op'&&t.o==='^'){
+      var base=t.l,ex=t.r;
+      if(base.t==='var'&&ex.t==='num'){
+        if(Math.abs(ex.v+1)<1e-12)return F('ln',F('abs',X));
+        return div(pw(X,K(ex.v+1)),K(ex.v+1));
+      }
+      var lnb=linear(base);
+      if(lnb&&ex.t==='num'){
+        if(Math.abs(ex.v+1)<1e-12)return mul(K(1/lnb.k),F('ln',F('abs',base)));
+        return div(pw(base,K(ex.v+1)),K((ex.v+1)*lnb.k));
+      }
+      return null;
+    }
+    if(t.t==='fn'){
+      var la=linear(t.a);if(!la)return null;
+      var k=la.k;
+      if(t.n==='exp')return k===0?mul(F('exp',t.a),X):div(F('exp',t.a),K(k));
+      if(t.n==='sin')return k===0?mul(F('sin',t.a),X):{t:'neg',a:div(F('cos',t.a),K(k))};
+      if(t.n==='cos')return k===0?mul(F('cos',t.a),X):div(F('sin',t.a),K(k));
+      if(t.n==='sqrt')return k===0?mul(F('sqrt',t.a),X):div(mul(K(2/3),pw(t.a,K(1.5))),K(k));
+      return null;
+    }
+    return null;
+  }
+  var r=go(AST.simp(n));
+  return r?AST.simp(r):null;
+}
+function study(src){
+  var node=AST.parse(src);
+  var dom=domainOf(node);
+  var dnode=AST.simp(AST.d(node));
+  var out={f:AST.str(AST.simp(node)),dom:dom,domTxt:interText(dom,node),d:niceD(dnode),dnode:dnode,node:node,lim:[],crit:[],varTab:[],asym:asymptotes(node),prim:null,primTxt:null};
+  dom.forEach(function(s){
+    if(s.a===-Infinity)out.lim.push({at:'−∞',txt:limInf(node,-1).txt});
+    else out.lim.push({at:fnum(s.a)+'⁺',txt:limSide(node,s.a,1).txt});
+    if(s.b===Infinity)out.lim.push({at:'+∞',txt:limInf(node,1).txt});
+    else out.lim.push({at:fnum(s.b)+'⁻',txt:limSide(node,s.b,-1).txt});
+  });
+  var crit=[];
+  dom.forEach(function(s){
+    var lo=(s.a===-Infinity)?-40:s.a,hi=(s.b===Infinity)?40:s.b;
+    roots(dnode,lo,hi).forEach(function(r){if(r>lo+1e-6&&r<hi-1e-6&&ok(ev(node,r)))crit.push(r)});
+  });
+  crit.sort(function(a,b){return a-b});
+  var c2=[];
+  crit.forEach(function(r){if(!c2.length||Math.abs(r-c2[c2.length-1])>1e-5)c2.push(r)});
+  out.crit=c2.map(function(r){return {x:r,y:ev(node,r)}});
+  var pts=[];
+  dom.forEach(function(s){if(s.a!==-Infinity)pts.push(s.a);if(s.b!==Infinity)pts.push(s.b)});
+  pts=pts.concat(c2).sort(function(a,b){return a-b});
+  var uniq=[];
+  pts.forEach(function(p){if(!uniq.length||Math.abs(p-uniq[uniq.length-1])>1e-6)uniq.push(p)});
+  out.varTab=uniq.map(function(x,i){
+    var mid;
+    if(i<uniq.length-1)mid=(x+uniq[i+1])/2;
+    else if(uniq.length>1)mid=x+(x-uniq[i-1])/2;
+    else mid=x+1;
+    var dv=ev(dnode,mid);
+    return {x:x,sign:ok(dv)?(dv>0?'+':(dv<0?'−':'0')):'?',y:ev(node,x)};
+  });
+  out.prim=primitive(node);
+  out.primTxt=out.prim?AST.str(out.prim)+' + C':null;
+  return out;
+}
+return {study:study,fnum:fnum,interText:interText,primitive:primitive,niceD:niceD};
+})(AST);
+
+
+(function(){
+'use strict';
+var SRC='(x^2+1)/(x-1)', RES=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function stripP(s){
+  s=s.trim();
+  if(s.charAt(0)!=='('||s.charAt(s.length-1)!==')')return s;
+  var d=0;
+  for(var i=0;i<s.length;i++){
+    if(s.charAt(i)==='(')d++;
+    else if(s.charAt(i)===')'){d--;if(d===0&&i<s.length-1)return s}
+  }
+  return s.slice(1,-1);
+}
+function mathHtml(s){
+  var d=0,idx=-1,i;
+  for(i=0;i<s.length;i++){
+    var ch=s.charAt(i);
+    if(ch==='(')d++;
+    else if(ch===')')d--;
+    else if(ch==='/'&&d===0){idx=i;break}
+  }
+  if(idx<0)return esc(s);
+  var a=stripP(s.slice(0,idx)),b=stripP(s.slice(idx+1));
+  return '<span class="fr"><span class="nm">'+esc(a)+'</span><span class="dn">'+esc(b)+'</span></span>';
+}
+
+function stations(st){
+  var xs=[];
+  st.dom.forEach(function(s){if(s.a!==-Infinity)xs.push(s.a);if(s.b!==Infinity)xs.push(s.b)});
+  st.crit.forEach(function(c){xs.push(c.x)});
+  xs.sort(function(a,b){return a-b});
+  var u=[];xs.forEach(function(x){if(!u.length||Math.abs(x-u[u.length-1])>1e-6)u.push(x)});
+  return u;
+}
+function isPole(st,x){
+  var f=false;
+  st.dom.forEach(function(s){
+    if(Math.abs(s.a-x)<1e-9||Math.abs(s.b-x)<1e-9){
+      var v;try{v=AST.ev(st.node,x)}catch(e){v=NaN}
+      if(!isFinite(v))f=true;
+    }
+  });
+  return f;
+}
+function valAt(st,x){
+  if(!isFinite(x))return ANA.fnum(x);
+  if(isPole(st,x)){
+    var l,r;try{l=AST.ev(st.node,x-1e-4)}catch(e){l=NaN}try{r=AST.ev(st.node,x+1e-4)}catch(e){r=NaN}
+    return '<span class="lim">'+ANA.fnum(l)+'</span><span class="lim">'+ANA.fnum(r)+'</span>';
+  }
+  var c=null;st.crit.forEach(function(p){if(Math.abs(p.x-x)<1e-6)c=p});
+  if(c)return ANA.fnum(c.y);
+  var v;try{v=AST.ev(st.node,x)}catch(e){v=NaN}
+  return isFinite(v)?ANA.fnum(v):'—';
+}
+function varTable(st){
+  var sts=stations(st);
+  if(!sts.length)return '';
+  var cols=[{x:-Infinity,label:'−∞'}];
+  sts.forEach(function(x){cols.push({x:x,label:ANA.fnum(x)})});
+  cols.push({x:Infinity,label:'+∞'});
+  var n=cols.length,i;
+  var head='<tr><th>x</th>';
+  for(i=0;i<n;i++){head+='<th>'+cols[i].label+'</th>';if(i<n-1)head+='<th></th>'}
+  head+='</tr>';
+  var ds='<tr><th>f′(x)</th>';
+  for(i=0;i<n;i++){
+    var isC=st.crit.some(function(c){return Math.abs(c.x-cols[i].x)<1e-6});
+    var pl=isFinite(cols[i].x)&&isPole(st,cols[i].x);
+    ds+='<td>'+(isC?'0':(pl?'<span class="pole">⫽</span>':''))+'</td>';
+    if(i<n-1){
+      var a=cols[i].x,b=cols[i+1].x,mid=(a===-Infinity)?b-1:((b===Infinity)?a+1:(a+b)/2);
+      var dv=null;try{dv=AST.ev(st.dnode,mid)}catch(e){}
+      var sg=(dv>0)?'+':(dv<0?'−':'?');
+      ds+='<td class="sg '+((sg==='+')?'p':(sg==='−'?'n':''))+'">'+sg+'</td>';
+    }
+  }
+  ds+='</tr>';
+  var vs='<tr><th>f(x)</th>';
+  for(i=0;i<n;i++){
+    vs+='<td class="val">'+valAt(st,cols[i].x)+'</td>';
+    if(i<n-1){
+      var a2=cols[i].x,b2=cols[i+1].x,mid2=(a2===-Infinity)?b2-1:((b2===Infinity)?a2+1:(a2+b2)/2);
+      var dv2=null;try{dv2=AST.ev(st.dnode,mid2)}catch(e){}
+      vs+='<td class="ar">'+(dv2>0?'↗':(dv2<0?'↘':''))+'</td>';
+    }
+  }
+  vs+='</tr>';
+  return '<div class="vt"><table>'+head+ds+vs+'</table></div>';
+}
+function plot(st){
+  var cv=$('stuPlot');if(!cv)return;
+  var box=cv.parentElement,W=box.clientWidth-2,H=Math.max(260,Math.min(380,Math.round(W*0.5)));
+  var dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var a=-6,b=6,fin=st.dom.filter(function(s){return isFinite(s.a)&&isFinite(s.b)});
+  if(fin.length){
+    a=Math.max(-20,Math.min.apply(null,fin.map(function(s){return s.a}))-1);
+    b=Math.min(20,Math.max.apply(null,fin.map(function(s){return s.b}))+1);
+  }
+  if(!(b>a)){a=-6;b=6}
+  var N=700,ys=[],i;
+  for(i=0;i<=N;i++){var x=a+(b-a)*i/N,y;try{y=AST.ev(st.node,x)}catch(e){y=NaN}if(isFinite(y)&&Math.abs(y)<1e6)ys.push(y)}
+  if(!ys.length)return;
+  ys.sort(function(p,q){return p-q});
+  var lo=ys[Math.floor(ys.length*0.02)],hi=ys[Math.floor(ys.length*0.98)];
+  if(lo===hi){lo-=1;hi+=1}
+  var pad=(hi-lo)*0.15;lo-=pad;hi+=pad;
+  var X=function(x){return (x-a)/(b-a)*W},Y=function(y){return H-(y-lo)/(hi-lo)*H};
+  c.strokeStyle='#E8EEF7';c.lineWidth=1;
+  for(var k=0;k<=6;k++){c.beginPath();c.moveTo(k/6*W,0);c.lineTo(k/6*W,H);c.stroke();c.beginPath();c.moveTo(0,k/6*H);c.lineTo(W,k/6*H);c.stroke()}
+  c.strokeStyle='#B7C4D4';c.lineWidth=1.3;
+  if(lo<0&&hi>0){c.beginPath();c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke()}
+  if(a<0&&b>0){c.beginPath();c.moveTo(X(0),0);c.lineTo(X(0),H);c.stroke()}
+  c.strokeStyle='#1B4B8F';c.lineWidth=2.2;c.beginPath();
+  var started=false,py=null;
+  for(i=0;i<=N;i++){
+    var x2=a+(b-a)*i/N,y2;try{y2=AST.ev(st.node,x2)}catch(e){y2=NaN}
+    if(!isFinite(y2)||Math.abs(y2)>1e6){started=false;py=null;continue}
+    if(py!==null&&Math.abs(y2-py)>(hi-lo)*0.6)started=false;
+    var px=X(x2),pp=Y(y2);
+    if(pp<-H||pp>2*H){started=false;py=y2;continue}
+    if(!started){c.moveTo(px,pp);started=true}else c.lineTo(px,pp);
+    py=y2;
+  }
+  c.stroke();
+}
+function body(res){
+  var lim=res.lim.map(function(l){return '<div class="rl"><span>'+l.at+'</span><b dir="ltr">'+l.txt+'</b></div>'}).join('');
+  var asym=res.asym.length?res.asym.map(function(a){return '<div class="rl"><span>'+a.txt+'</span></div>'}).join(''):'<p class="mu" style="margin:0">لا توجد مقاربات.</p>';
+  var crit=res.crit.length?res.crit.map(function(c){return '<div class="rl"><span>نقطة حرجة</span><b dir="ltr">x = '+ANA.fnum(c.x)+' , f(x) = '+ANA.fnum(c.y)+'</b></div>'}).join(''):'<p class="mu" style="margin:0">لا توجد نقط حرجة.</p>';
+  return '<div class="card"><div class="row" style="align-items:flex-end;gap:10px">'
+   +'<div style="flex:1;min-width:220px"><label>f(x) =</label><input id="stuIn" dir="ltr" value="'+esc(SRC)+'"></div>'
+   +'<button class="p" onclick="__study()">ادرس الدالة</button>'
+   +'<button onclick="__studyDemo()">مثال</button></div>'
+   +'<div class="mu" style="margin-top:6px">المتغير x. الدوال: sin cos tan ln log exp sqrt abs.</div></div>'
+   +'<div class="grid2"><div class="card"><h3 style="margin:0 0 8px">مجموعة التعريف</h3><div class="big" dir="ltr">'+res.domTxt+'</div></div>'
+   +'<div class="card"><h3 style="margin:0 0 8px">المشتقة</h3><div class="big" dir="ltr">f′(x) = '+mathHtml(res.d)+'</div></div></div>'
+   +'<div class="grid2"><div class="card"><h3 style="margin:0 0 8px">النهايات</h3>'+lim+'</div>'
+   +'<div class="card"><h3 style="margin:0 0 8px">النقط الحرجة</h3>'+crit+'</div></div>'
+   +'<div class="card"><h3 style="margin:0 0 8px">جدول التغيرات</h3>'+varTable(res)+'</div>'
+   +'<div class="grid2"><div class="card"><h3 style="margin:0 0 8px">المقاربات والفروع اللانهائية</h3>'+asym+'</div>'
+   +'<div class="card"><h3 style="margin:0 0 8px">دالة أصلية</h3>'
+     +(res.primTxt?'<div class="big" dir="ltr">F(x) = '+mathHtml(res.primTxt)+'</div>':'<p class="mu" style="margin:0">لا توجد صيغة أولية بسيطة هنا. استعمل CAS في GeoGebra.</p>')
+   +'</div></div>'
+   +'<div class="card" style="padding:10px"><div id="plotBox"><canvas id="stuPlot"></canvas></div></div>';
+}
+function show(){
+  try{
+    var res=ANA.study(SRC);
+    $('app').innerHTML='<div class="hd"><div><h2>دراسة دالة</h2><div class="mu">'+esc(SRC)+'</div></div>'
+      +'<div class="row"><button onclick="__hubBack()">← أدوات الرياضيات</button></div></div>'
+      +body(res);
+    setTimeout(function(){plot(res);if(window.__tr)window.__tr()},40);
+  }catch(e){
+    var _m='تعذر تحليل الدالة: '+e.message;
+    alert(window.__trStr?window.__trStr(_m):_m);
+  }
+}
+window.__study=function(){
+  var v=$('stuIn')?$('stuIn').value:SRC;
+  SRC=(v||'').trim()||SRC;
+  show();
+};
+window.__studyDemo=function(){SRC='x^3-3*x+1';show()};
+window.__studyTab=function(){show()};
+})();
+
+/* ===== Maths4all · صفحة أدوات الرياضيات ===== */
+(function(){
+'use strict';
+var TOOLS=false, PAGE='hub';
+function $(id){return document.getElementById(id)}
+window.__openTools=function(p){TOOLS=true;PAGE=p||'hub';render()};
+window.__toolsGo=function(p){PAGE=p;render()};
+window.__hubBack=function(){PAGE='hub';render()};
+window.__toolsOn=function(){return TOOLS};
+window.__toolsPage=function(){return PAGE};
+window.__toolsClose=function(){
+  TOOLS=false;PAGE='hub';
+  if(window.__ggb&&window.__ggb.remove){try{window.__ggb.remove()}catch(e){}}
+  render();
+};
+window.__hubRender=function(){
+  var app=$('app');if(!app)return;
+  app.innerHTML='<div class="hd"><div><h2>أدوات الرياضيات</h2>'
+   +'<div class="mu">ثلاث أدوات داخل فضاء التلميذ</div></div>'
+   +'<button onclick="__toolsClose()">← رجوع</button></div>'
+   +'<div class="tools3">'
+   +'<button class="tcard" onclick="__toolsGo(\'ggb\')">'
+     +'<span class="tic">📐</span><b>GeoGebra</b>'
+     +'<span class="tmu">رسم الدوال والهندسة والمجسمات، مع CAS للحساب الرمزي</span></button>'
+   +'<button class="tcard" onclick="__toolsGo(\'calc\')">'
+     +'<span class="tic">🧮</span><b>الآلة الحاسبة العلمية</b>'
+     +'<span class="tmu">حساب عادي، أعداد مركبة، وتكامل ومشتقة ومساحة ورسم</span></button>'
+   +'<button class="tcard" onclick="__toolsGo(\'study\')">'
+     +'<span class="tic">📈</span><b>دراسة الدوال</b>'
+     +'<span class="tmu">مجموعة التعريف، النهايات، جدول التغيرات، المقاربات، دالة أصلية</span></button>'
+   +'</div>';
+  if(window.__tr)window.__tr();
+};
+})();
+
+/* ===== Maths4all · traduction des outils (FR quand la langue = fr, AR sinon) ===== */
+(function(){
+'use strict';
+var D={
+"أدوات الرياضيات":"Outils mathématiques",
+"← أدوات الرياضيات":"← Outils mathématiques",
+"← رجوع":"← Retour",
+"ثلاث أدوات داخل فضاء التلميذ":"Trois outils dans l'espace élève",
+"رسم الدوال والهندسة والمجسمات، مع CAS للحساب الرمزي":"Graphes, géométrie, solides et CAS pour le calcul formel",
+"حساب عادي، أعداد مركبة، وتكامل ومشتقة ومساحة ورسم":"Calcul, nombres complexes, intégrale, dérivée, aire et courbe",
+"مجموعة التعريف، النهايات، جدول التغيرات، المقاربات، دالة أصلية":"Domaine, limites, tableau de variations, asymptotes, primitive",
+"الآلة الحاسبة العلمية":"Calculatrice scientifique",
+"الآلة الحاسبة":"Calculatrice",
+"التحليل العددي":"Analyse numérique",
+"تكامل، أعداد مركبة، تحليل عددي، و GeoGebra":"Intégrales, nombres complexes, analyse numérique et GeoGebra",
+"السجل":"Historique",
+"النتائج":"Résultats",
+"لا يوجد سجل بعد.":"Aucun historique.",
+"مسح النتائج":"Effacer les résultats",
+"∫ التكامل المحدد":"∫ Intégrale définie",
+"f(x₀) القيمة":"Valeur f(x₀)",
+"f′(x₀) المشتقة":"Dérivée f′(x₀)",
+"f(x)=0 الجذر":"Racine f(x)=0",
+"المساحة بين f و g":"Aire entre f et g",
+"اكتب الدالة واضغط أحد الأزرار.":"Écrivez la fonction puis appuyez sur un bouton.",
+"المتغير x. الدوال: sin cos tan ln log exp sqrt abs.":"Variable x. Fonctions : sin cos tan ln log exp sqrt abs.",
+"المنحنى الأزرق f، والرمادي g، والمجال من a إلى b.":"Courbe bleue f, grise g, intervalle de a à b.",
+"g(x) = (اختياري)":"g(x) = (facultatif)",
+"◀ ▶ لتحريك المؤشر، ▲ ▼ للسجل، SHIFT لـ DEG/RAD، MODE للتحليل · التكامل: integrate(x^2,0,1) والمشتقة: d(x^2,3) — بالراديان":"◀ ▶ curseur, ▲ ▼ historique, SHIFT DEG/RAD, MODE analyse · Intégrale : integrate(x^2,0,1) · Dérivée : d(x^2,3) — en radians",
+"دراسة دالة":"Étude d'une fonction",
+"دراسة الدوال":"Étude de fonctions",
+"ادرس الدالة":"Étudier la fonction",
+"مثال":"Exemple",
+"مجموعة التعريف":"Domaine de définition",
+"المشتقة":"Dérivée",
+"النهايات":"Limites",
+"النقط الحرجة":"Points critiques",
+"نقطة حرجة":"Point critique",
+"جدول التغيرات":"Tableau de variations",
+"المقاربات والفروع اللانهائية":"Asymptotes et branches infinies",
+"دالة أصلية":"Primitive",
+"لا توجد مقاربات.":"Aucune asymptote.",
+"لا توجد نقط حرجة.":"Aucun point critique.",
+"لا توجد صيغة أولية بسيطة هنا. استعمل CAS في GeoGebra.":"Pas de primitive simple ici. Utilisez le CAS de GeoGebra.",
+"جارٍ تحميل GeoGebra…":"Chargement de GeoGebra…",
+"يحتاج اتصالا في أول تحميل":"Connexion requise au premier chargement",
+"تعذر تحميل GeoGebra. تحقق من الاتصال.":"GeoGebra n'a pas pu se charger. Vérifiez la connexion.",
+"x غير معرّف هنا":"x n'est pas défini ici",
+"قوس غير مغلق":"Parenthèse non fermée",
+"تعبير غير صالح":"Expression invalide",
+"تعبير ناقص":"Expression incomplète",
+"تعبير زائد":"Expression en trop",
+"قسمة على صفر":"Division par zéro",
+"النتيجة ليست عددا حقيقيا":"Le résultat n'est pas un réel",
+"يجب أن يكون الحد الأعلى أكبر من الأدنى":"La borne supérieure doit être plus grande que l'inférieure",
+"اكتب: integrate(الدالة, a, b)":"Écrivez : integrate(fonction, a, b)",
+"مشتقة غير مدعومة":"Dérivée non prise en charge",
+"مشتقة القيمة المطلقة غير مدعومة":"Dérivée de la valeur absolue non prise en charge",
+"العاملي يحتاج عددا صحيحا موجبا":"Le factoriel exige un entier positif",
+"رقم غير صالح":"Nombre invalide",
+"تعذر الحساب":"Calcul impossible",
+"رمز غير مسموح":"Symbole non autorisé",
+"أدخل g(x) أولا":"Saisissez d'abord g(x)",
+"يجب أن يكون b أكبر من a":"b doit être plus grand que a",
+"لا يوجد تغيير في الإشارة داخل المجال":"Pas de changement de signe sur l'intervalle",
+"لحساب المساحة بين منحنيين":"pour l'aire entre deux courbes",
+"مثال: x^2*sin(x)":"ex. : x^2*sin(x)",
+"مثال: x^2":"ex. : x^2"
+};
+var R=[
+[/^∫ من (.+) إلى (.+)$/,function(m){return '∫ de '+m[1]+' à '+m[2]}],
+[/^مقارب مائل: y = (.+) بجوار (.+)$/,function(m){return 'Asymptote oblique : y = '+m[1]+' au voisinage de '+m[2]}],
+[/^مقارب أفقي: y = (.+)$/,function(m){return 'Asymptote horizontale : y = '+m[1]}],
+[/^مقارب عمودي: x = (.+)$/,function(m){return 'Asymptote verticale : x = '+m[1]}],
+[/^مقارب مائل: y = (.+)$/,function(m){return 'Asymptote oblique : y = '+m[1]}],
+[/^دالة غير معروفة: (.+)$/,function(m){return 'Fonction inconnue : '+m[1]}],
+[/^تعذر تحليل الدالة: (.+)$/,function(m){return "Analyse impossible : "+m[1]}],
+[/^من (.+) إلى (.+)$/,function(m){return 'de '+m[1]+' à '+m[2]}]
+];
+function curLang(){
+  try{if(typeof lang!=='undefined'&&lang)return lang}catch(e){}
+  try{return localStorage.getItem('m4a_l')||'fr'}catch(e){return 'fr'}
+}
+function tr(s){
+  if(!s)return s;
+  if(!/[\u0600-\u06FF]/.test(s))return s;
+  var lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0],k=s.trim();
+  if(!k)return s;
+  var v=D[k];
+  if(v)return lead+v+trail;
+  for(var i=0;i<R.length;i++){var m=R[i][0].exec(k);if(m)return lead+R[i][1](m)+trail}
+  return s;
+}
+window.__tr=function(root){
+  if(curLang()!=='fr')return;
+  root=root||document.getElementById('app')||document.body;
+  if(!root)return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode()))list.push(n);
+  list.forEach(function(t){var v=tr(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v});
+  var i,els,v2,v3;
+  els=root.querySelectorAll('[placeholder]');
+  for(i=0;i<els.length;i++){var p=els[i].getAttribute('placeholder');v2=tr(p);if(v2!==p)els[i].setAttribute('placeholder',v2)}
+  els=root.querySelectorAll('[title]');
+  for(i=0;i<els.length;i++){var t2=els[i].getAttribute('title');v3=tr(t2);if(v3!==t2)els[i].setAttribute('title',v3)}
+};
+window.__trStr=function(x){return tr(x)};
+window.__trSet=function(dict){for(var k in dict)if(dict.hasOwnProperty(k))D[k]=dict[k]};
+})();
+
 </script>
 </body>
 </html>
