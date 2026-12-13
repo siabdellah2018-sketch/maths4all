@@ -109,10 +109,6 @@ tr[draggable=true]{cursor:grab}
 .side button:nth-child(5) span{color:#D6457A}.side button:nth-child(6) span{color:#1E9E6A}.side button:nth-child(7) span{color:#6B5BD6}.side button:nth-child(8) span{color:#1B4B8F}
 @media(max-width:760px){.msgs{grid-template-columns:1fr}.side button{flex:1 0 62px}}
 .side button:nth-child(9) span{color:#E0902F}
-.mb.tools{width:min(1000px,100%)}.gg{width:100%;height:72vh;border:0;border-radius:12px;background:#fff}
-.calc{max-width:420px;margin:0 auto}.cdisp{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:10px}.cdisp input{width:100%;font-size:20px;border:0;background:transparent;padding:4px 0;text-align:end;direction:ltr}.cdisp input:focus{box-shadow:none}
-.cres{font-size:26px;font-weight:700;text-align:end;direction:ltr;min-height:34px;color:var(--pr2)}.cres.lv{opacity:.45}.chist{max-height:90px;overflow:auto;font-size:12px;color:var(--mu);direction:ltr;text-align:end}.chist div{cursor:pointer}
-.ckeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ckeys button{padding:11px 2px;font-weight:600;min-height:44px}.ckeys .fn{background:var(--soft);color:var(--pr2)}.ckeys .op{background:#E4ECF7;color:#1B4B8F}.ckeys .eq{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;border:0}.ckeys .ac{color:var(--ko)}
 @media print{body{display:none}}
 </style>
 </head>
@@ -146,7 +142,7 @@ async function load(){
 async function go(){await load();render();syncBadge();ensurePush();saveSnap();mcCheck()}
 function render(){
  if(pdf)return;
- $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P?`<button onclick="openTools()" title="Outils">${ic('calc',16)}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
+ $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
  $('#who').textContent=P?(isT()?(lang=='ar'?'الأستاذ':'Professeur'):(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
  $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang();if(!P&&!reg)setTimeout(focusAuth,0)}
 async function kick(){await sb.auth.signOut();try{await idb.clear('pdf');await idb.clear('snap');offIds=new Set();hasSnap=false}catch(e){}if(pdf){pdf.remove();pdf=null}P=null;files=[];msg='Session ouverte sur un autre appareil. Reconnectez-vous.';await loadLv()}
@@ -195,9 +191,8 @@ async function openPdf(id){
  const f=files.find(x=>x.id===id);
  if(!offlineMode&&!uf[id]?.seen)sb.rpc('inc_views',{fid:id}).then(r=>{if(r.error)console.warn(r.error)});setUf(id,{seen:true},true);if(!isT()&&!offlineMode)sb.rpc('log_open',{fid:id}).then(r=>{if(r.error)console.warn(r.error)});
  pdf=document.createElement('div');pdf.id='pv';
- pdf.innerHTML=`<div class="bar"><button id="cl">✕</button><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.title)}</b><button id="tl" title="Outils">${ic('calc',16)}</button>${isT()||offlineMode?'':`<button id="qb">${ic('help',16)} Question</button>`}<button id="nt">${ic('pencil',16)} Note</button><button id="zo">−</button><button id="zi">+</button><input id="gp" type="number" min="1" style="width:70px" placeholder="Page"><button id="go">Aller</button></div><div id="pg">Chargement…</div><div id="np" class="np" hidden><textarea id="nta" maxlength="5000" placeholder="Ma note personnelle (visible par moi seul)"></textarea><div class="row" style="margin-top:6px"><button class="p" id="nsv">Enregistrer</button></div></div><div id="qp" class="np" hidden><div class="thread" id="qt"></div><div class="row"><input id="qpg" type="number" min="1" placeholder="Page" style="width:84px"><textarea id="qtx" rows="2" maxlength="1500" placeholder="Votre question sur ce fichier…" style="flex:1;min-width:160px;min-height:0"></textarea><button class="p" id="qsd">Envoyer</button></div></div><div id="wm"></div>`;
+ pdf.innerHTML=`<div class="bar"><button id="cl">✕</button><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.title)}</b>${isT()||offlineMode?'':`<button id="qb">${ic('help',16)} Question</button>`}<button id="nt">${ic('pencil',16)} Note</button><button id="zo">−</button><button id="zi">+</button><input id="gp" type="number" min="1" style="width:70px" placeholder="Page"><button id="go">Aller</button></div><div id="pg">Chargement…</div><div id="np" class="np" hidden><textarea id="nta" maxlength="5000" placeholder="Ma note personnelle (visible par moi seul)"></textarea><div class="row" style="margin-top:6px"><button class="p" id="nsv">Enregistrer</button></div></div><div id="qp" class="np" hidden><div class="thread" id="qt"></div><div class="row"><input id="qpg" type="number" min="1" placeholder="Page" style="width:84px"><textarea id="qtx" rows="2" maxlength="1500" placeholder="Votre question sur ce fichier…" style="flex:1;min-width:160px;min-height:0"></textarea><button class="p" id="qsd">Envoyer</button></div></div><div id="wm"></div>`;
  document.body.appendChild(pdf);wmSet();applyLang(pdf);pdf.oncontextmenu=e=>e.preventDefault();$('#cl').onclick=()=>{pdf.remove();pdf=null;render()};$('#nt').onclick=()=>{const p=$('#np');$('#qp').hidden=true;p.hidden=!p.hidden;if(!p.hidden){$('#nta').value=uf[id]?.note||'';$('#nta').focus()}};$('#nsv').onclick=async()=>{await setUf(id,{note:$('#nta').value.trim()||null});toast('Note enregistrée')};
- $('#tl').onclick=()=>openTools();
  if($('#qb')){$('#qb').onclick=()=>{const p=$('#qp'),o=!p.hidden;$('#np').hidden=true;p.hidden=o;if(!o){qRender(id);$('#qpg').value=window._cp||'';markQ(id)}};$('#qsd').onclick=()=>sendQ(id);if(window._qo===id){window._qo=null;$('#qb').onclick()}}
  pvz={z:1,apply:null};$('#zi').onclick=()=>{pvz.z=Math.min(3,pvz.z+.25);pvz.apply&&pvz.apply()};$('#zo').onclick=()=>{pvz.z=Math.max(.5,pvz.z-.25);pvz.apply&&pvz.apply()};window.onresize=()=>{if(pdf&&pvz.apply)pvz.apply()};
  try{
@@ -323,7 +318,7 @@ const sname=k=>{const d=S.find(x=>x[0]==k);if(d)return d[1];const c=secs.find(x=
 const xl=id=>{const e=fls.filter(a=>a.file_id===id).map(a=>a.level);return e.length?`<div class="mu">+ ${e.map(esc).join(', ')}</div>`:''};
 const lvF=f=>[f.level].concat(fls.filter(a=>a.file_id===f.id).map(a=>a.level));
 const okSec=(l,k)=>DEFD.includes(k)||secs.some(x=>x.id===k&&x.level===l);
-const IC={calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',megaphone:'<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',mail:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',bar:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',filetext:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',layout:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',play:'<polygon points="5 3 19 12 5 21 5 3"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'};
+const IC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',megaphone:'<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',mail:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',bar:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',filetext:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',layout:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',play:'<polygon points="5 3 19 12 5 21 5 3"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'};
 const ic=(n,z)=>`<svg class="i" viewBox="0 0 24 24" width="${z||20}" height="${z||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
 const ILL={empty:'<svg class="ill" viewBox="0 0 120 90" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a6 6 0 0 1 6-6h22l8 9h42a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="var(--soft)" stroke="var(--pr)"/><path d="M12 38h96" stroke="var(--pr)" opacity=".4"/><path d="M30 58h24M30 67h14" stroke="var(--pr)" opacity=".5"/><circle cx="84" cy="58" r="12" fill="#fff" stroke="var(--pr2)"/><path d="m93 67 9 9" stroke="var(--pr2)"/></svg>',
 hero:'<svg class="ill" viewBox="0 0 260 130" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g opacity=".25" stroke-width="1"><path d="M20 20v95M20 115h230M20 75h230M20 35h230M80 20v95M140 20v95M200 20v95"/></g><path d="M20 100C60 100 70 30 120 40S190 110 245 25" stroke-width="3"/><circle cx="120" cy="40" r="5" fill="#fff"/><circle cx="245" cy="25" r="5" fill="#fff"/><path d="M196 78h26M209 65v26" opacity=".6" stroke-width="2"/></svg>'};
@@ -458,35 +453,6 @@ Mot de passe oublié=>نسيان كلمة السر
 Le professeur recevra votre demande et vous communiquera un mot de passe temporaire.=>سيتلقى الأستاذ طلبك ويسلّمك كلمة سر مؤقتة.
 Nom et prénom (facultatif)=>الاسم الكامل (اختياري)
 Mots de passe oubliés=>كلمات السر المنسية
-Calculatrice=>الآلة الحاسبة
-Base=>أساسي
-Avancé=>متقدم
-Équations=>معادلات
-Table=>جدول
-Résoudre=>حل
-Générer=>إنشاء
-Pas=>الخطوة
-De=>من
-À=>إلى
-Degré 2 : ax² + bx + c = 0=>الدرجة 2 : ax² + bx + c = 0
-Degré 3 : ax³ + bx² + cx + d = 0=>الدرجة 3 : ax³ + bx² + cx + d = 0
-Système 2×2 : a₁x + b₁y = c₁ , a₂x + b₂y = c₂=>نظمة 2×2 : a₁x + b₁y = c₁ , a₂x + b₂y = c₂
-Deux solutions réelles=>حلان حقيقيان
-Solution double=>حل مزدوج
-Solution triple=>حل ثلاثي
-Deux solutions complexes=>حلان عقديان
-Une solution réelle et deux complexes=>حل حقيقي واحد وحلان عقديان
-Trois solutions réelles=>ثلاثة حلول حقيقية
-Infinité de solutions=>عدد لانهائي من الحلول
-Aucune solution=>لا يوجد حل
-Pas de solution unique=>لا يوجد حل وحيد
-Droites parallèles ou confondues=>مستقيمان متوازيان أو منطبقان
-Erreur=>خطأ
-CAS=>الحساب الصوري (CAS)
-Graphique=>الرسم البياني
-Géométrie=>الهندسة
-GeoGebra nécessite une connexion Internet.=>يحتاج GeoGebra إلى اتصال بالإنترنت.
-Ouvrir dans un nouvel onglet=>فتح في تبويب جديد
 Écrivez votre nom en lettres latines (français), pas en arabe.=>اكتب اسمك الكامل بالحروف اللاتينية (الفرنسية) وليس بالعربية.
 Nom en lettres latines (français), pas en arabe.=>الاسم يُكتب بالحروف اللاتينية (الفرنسية) ولا يُقبل بالعربية.
 Nom saisi=>الاسم المكتوب
@@ -771,161 +737,6 @@ function qstV(){const by={};cmts.forEach(c=>{(by[c.file_id]=by[c.file_id]||[]).p
  return `<h2 class="ph">Questions</h2><div class="card w"><table><tr><th>Ressource</th><th>Niveau</th><th>Questions</th><th>À répondre</th></tr>${rows.map(o=>{const f=files.find(x=>x.id===o.fid);return `<tr style="cursor:pointer" onclick="openQ('${o.fid}')"><td>${esc(f?f.title:'—')}</td><td>${esc(f?f.level:'')}</td><td>${o.n}</td><td>${o.un?`<span class="b">${o.un}</span>`:'—'}</td></tr>`}).join('')||'<tr><td colspan=4><div class="empty">'+ILL.empty+'Aucune question.</div></td></tr>'}</table></div>`}
 function openQ(fid){qf=fid;const un=cmts.filter(c=>c.file_id===fid&&c.sender==='student'&&!c.read_by_teacher);if(un.length){un.forEach(c=>c.read_by_teacher=true);sb.from('file_comments').update({read_by_teacher:true}).eq('file_id',fid).eq('sender','student').then(()=>{});syncBadge()}render()}
 async function ansQ(sid){const b=($('#qr_'+sid).value||'').trim();if(!b||!qf)return;const r=await sb.from('file_comments').insert({file_id:qf,student_id:sid,sender:'teacher',body:b,read_by_teacher:true});if(r.error)return toast(r.error.message,1);toast('Message envoyé');sb.functions.invoke('notify',{body:{type:'answer',student_id:sid,file_id:qf}}).catch(()=>{});await go()}
-/* ===== v8 : outils (calculatrice scientifique complète + GeoGebra) ===== */
-let cdeg=true,cplxMode=false,ch=[],cans=0,toolTab='calc',calcTab='base',eqKind='2',tblF='',ST=true;
-const MEM={a:0,b:0,c:0,m:0};
-const isC=z=>typeof z==='object'&&z!==null,RE=z=>isC(z)?z.r:z,IM=z=>isC(z)?z.i:0;
-const Cx=(r,i)=>Math.abs(i)<=1e-13*Math.max(1,Math.abs(r))?r:{r,i};
-const NZ=z=>ST&&isC(z)?NaN:z;
-const cneg=z=>isC(z)?{r:-z.r,i:-z.i}:-z;
-const cadd=(a,b)=>isC(a)||isC(b)?Cx(RE(a)+RE(b),IM(a)+IM(b)):a+b;
-const csub=(a,b)=>isC(a)||isC(b)?Cx(RE(a)-RE(b),IM(a)-IM(b)):a-b;
-const cmul=(a,b)=>isC(a)||isC(b)?Cx(RE(a)*RE(b)-IM(a)*IM(b),RE(a)*IM(b)+IM(a)*RE(b)):a*b;
-const cdiv=(a,b)=>{if(!isC(a)&&!isC(b))return a/b;const d=RE(b)**2+IM(b)**2;if(d===0)return NaN;return Cx((RE(a)*RE(b)+IM(a)*IM(b))/d,(IM(a)*RE(b)-RE(a)*IM(b))/d)};
-const cabs=z=>isC(z)?Math.hypot(z.r,z.i):Math.abs(z),carg=z=>Math.atan2(IM(z),RE(z));
-const cexp=z=>isC(z)?Cx(Math.exp(z.r)*Math.cos(z.i),Math.exp(z.r)*Math.sin(z.i)):Math.exp(z);
-const cln=z=>{if(!isC(z)&&z>0)return Math.log(z);if(z===0)return -Infinity;return NZ(Cx(Math.log(cabs(z)),carg(z)))};
-const cpow=(a,b)=>{if(!isC(a)&&!isC(b)){if(a>=0||Number.isInteger(b))return Math.pow(a,b);if(ST)return NaN;return cexp(cmul(b,cln(a)))}
- if(a===0)return b===0?1:0;
- if(!isC(b)&&Number.isInteger(b)&&Math.abs(b)<=64){let r=1,t=a,n=Math.abs(b);while(n){if(n&1)r=cmul(r,t);t=cmul(t,t);n>>=1}return b<0?cdiv(1,r):r}
- return cexp(cmul(b,cln(a)))};
-const csqrt=z=>{if(!isC(z)){if(z>=0)return Math.sqrt(z);return NZ(Cx(0,Math.sqrt(-z)))}const r=cabs(z);return NZ(Cx(Math.sqrt((r+z.r)/2),(z.i<0?-1:1)*Math.sqrt((r-z.r)/2)))};
-const cFact=n=>{if(n<0||n!==Math.floor(n)||n>170)return NaN;let r=1;for(let k=2;k<=n;k++)r*=k;return r};
-const cNcr=(n,r)=>{if(r<0||r>n||n!==Math.floor(n)||r!==Math.floor(r))return NaN;r=Math.min(r,n-r);let v=1;for(let k=1;k<=r;k++)v=v*(n-r+k)/k;return Math.round(v)};
-const cNpr=(n,r)=>{if(r<0||r>n||n!==Math.floor(n)||r!==Math.floor(r))return NaN;let v=1;for(let k=0;k<r;k++)v*=n-k;return v};
-/* analyse numérique */
-const GN=[-0.906179845938664,-0.5384693101056831,0,0.5384693101056831,0.906179845938664],GW=[0.2369268850561891,0.4786286704993665,0.5688888888888889,0.4786286704993665,0.2369268850561891];
-function cInt(f,a,b){a=RE(a);b=RE(b);if(isNaN(a)||isNaN(b))return NaN;if(a===b)return 0;let sg=1;if(a>b){[a,b]=[b,a];sg=-1}
- let g=f,lo=a,hi=b,N=200;
- if(a===-Infinity&&b===Infinity){g=t=>cmul(f(t/(1-t*t)),(1+t*t)/((1-t*t)**2));lo=-1;hi=1;N=600}
- else if(b===Infinity){g=t=>cmul(f(a+t/(1-t)),1/((1-t)**2));lo=0;hi=1;N=600}
- else if(a===-Infinity){g=t=>cmul(f(b-t/(1-t)),1/((1-t)**2));lo=0;hi=1;N=600}
- let sr=0,si=0;const h=(hi-lo)/N;
- for(let k=0;k<N;k++){const c=lo+(k+.5)*h;for(let j=0;j<5;j++){const v=g(c+GN[j]*h/2),w=GW[j]*h/2;sr+=w*RE(v);si+=w*IM(v)}}
- return Cx(sg*sr,sg*si)}
-function cDer(f,x0){x0=RE(x0);const h=1e-3*Math.max(1,Math.abs(x0)),v=t=>RE(f(t));return (v(x0-2*h)-8*v(x0-h)+8*v(x0+h)-v(x0+2*h))/(12*h)}
-const limDec=v=>{if(v.some(x=>isNaN(x)))return NaN;const[a,b,c]=v;if(Math.abs(c)>1e5&&Math.abs(c)>Math.abs(b)&&Math.abs(b)>Math.abs(a))return c>0?Infinity:-Infinity;if(Math.abs(c-b)<=1e-5*Math.max(1,Math.abs(c)))return c;return NaN};
-function cLim(f,p){p=RE(p);const g=t=>RE(f(t));
- if(!isFinite(p)){const sg=Math.sign(p);return limDec([1e3,1e5,1e7].map(t=>g(sg*t)))}
- const hs=[1e-3,1e-5,1e-7],L=limDec(hs.map(h=>g(p-h))),R=limDec(hs.map(h=>g(p+h))),oL=!isNaN(L),oR=!isNaN(R);
- if(oL&&oR)return(L===R||Math.abs(L-R)<=1e-5*Math.max(1,Math.abs(L)))?(Math.abs(L)===Infinity?L:(L+R)/2):NaN;
- return oL?L:oR?R:NaN}
-function cSolve(f,x0){x0=RE(x0);const g=t=>RE(f(t));let x=x0;
- for(let k=0;k<80;k++){const y=g(x),d=(g(x+1e-6)-g(x-1e-6))/2e-6;if(!isFinite(y)||!isFinite(d)||d===0)break;const nx=x-y/d;if(Math.abs(nx-x)<1e-12*Math.max(1,Math.abs(x))){x=nx;break}x=nx}
- if(Math.abs(g(x))<1e-8)return x;
- for(const w of[2,10,100,1000]){const n=800,lo=x0-w,hi=x0+w;let px=lo,py=g(px);for(let k=1;k<=n;k++){const cx=lo+(hi-lo)*k/n,cy=g(cx);
-  if(isFinite(py)&&isFinite(cy)&&(py===0||py*cy<0)){let a=px,b=cx;for(let it=0;it<100;it++){const m=(a+b)/2;if(g(a)*g(m)<=0)b=m;else a=m}return(a+b)/2}px=cx;py=cy}}
- return NaN}
-const LZ={integral:cInt,int:cInt,deriv:cDer,lim:cLim,solve:(f,x0)=>cSolve(f,x0===undefined?0:x0),
- sum:(f,a,b)=>{let t=0;a=Math.ceil(RE(a));b=RE(b);for(let k=a;k<=b&&k-a<1e6;k++)t=cadd(t,f(k));return t},
- prod:(f,a,b)=>{let t=1;a=Math.ceil(RE(a));b=RE(b);for(let k=a;k<=b&&k-a<1e6;k++)t=cmul(t,f(k));return t}};
-/* analyseur d'expressions */
-const cNorm=src=>String(src).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/∞/g,'inf').replace(/\s+/g,'').toLowerCase();
-function cCore(s,env){
- if(!s)return NaN;let i=0;const D=()=>cdeg?Math.PI/180:1,err=()=>{throw new Error('syntax')},R1=f=>z=>isC(z)?NaN:f(z);
- const F={sin:z=>isC(z)?Cx(Math.sin(z.r)*Math.cosh(z.i),Math.cos(z.r)*Math.sinh(z.i)):Math.sin(z*D()),cos:z=>isC(z)?Cx(Math.cos(z.r)*Math.cosh(z.i),-Math.sin(z.r)*Math.sinh(z.i)):Math.cos(z*D()),tan:R1(x=>Math.tan(x*D())),
-  asin:R1(x=>Math.asin(x)/D()),acos:R1(x=>Math.acos(x)/D()),atan:R1(x=>Math.atan(x)/D()),sinh:R1(Math.sinh),cosh:R1(Math.cosh),tanh:R1(Math.tanh),
-  ln:cln,log:z=>cdiv(cln(z),Math.LN10),log2:z=>cdiv(cln(z),Math.LN2),sqrt:csqrt,cbrt:R1(Math.cbrt),abs:cabs,exp:cexp,floor:R1(Math.floor),ceil:R1(Math.ceil),round:R1(Math.round),
-  ncr:cNcr,npr:cNpr,re:RE,im:IM,conj:z=>isC(z)?Cx(z.r,-z.i):z,arg:z=>carg(z)/D()};
- const C={pi:Math.PI,e:Math.E,ans:cans,inf:Infinity};
- const close=()=>{if(s[i]===')')i++;else if(i<s.length)err()};
- const num=()=>{const m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i));if(!m)err();i+=m[0].length;return parseFloat(m[0])};
- const prim=()=>{const c=s[i];if(c==='('){i++;const v=expr();close();return v}if(c&&/[\d.]/.test(c))return num();
-  const m=/^(log2|[a-z]+)/.exec(s.slice(i));if(!m)err();const id=m[1];i+=id.length;
-  if(s[i]==='('){i++;
-   if(Object.prototype.hasOwnProperty.call(LZ,id)){const st=i;let dep=0,j=i;for(;j<s.length;j++){const ch=s[j];if(ch==='(')dep++;else if(ch===')'){if(dep===0)break;dep--}else if((ch===','||ch===';')&&dep===0)break}
-    const src=s.slice(st,j);i=j;const rest=[];while(s[i]===','||s[i]===';'){i++;rest.push(expr())}close();
-    return LZ[id](x=>cCore(src,{...(env||{}),x}),...rest)}
-   const a=[expr()];while(s[i]===','||s[i]===';'){i++;a.push(expr())}close();const f=F[id];if(!f)err();return f(...a)}
-  if(id==='x'){if(env&&env.x!==undefined)return env.x;err()}
-  if(id==='i')return{r:0,i:1};
-  if(Object.prototype.hasOwnProperty.call(MEM,id))return MEM[id];
-  if(Object.prototype.hasOwnProperty.call(C,id))return C[id];err()};
- const post=()=>{let v=prim();for(;;){if(s[i]==='!'){i++;v=isC(v)?NaN:cFact(v)}else if(s[i]==='%'){i++;v=cdiv(v,100)}else return v}};
- const power=()=>{const b=post();if(s[i]==='^'){i++;return cpow(b,unary())}return b};
- const unary=()=>{if(s[i]==='-'){i++;return cneg(unary())}if(s[i]==='+'){i++;return unary()}return power()};
- const term=()=>{let v=unary();for(;;){const c=s[i];if(c==='*'){i++;v=cmul(v,unary())}else if(c==='/'){i++;v=cdiv(v,unary())}else if(c&&/[\d.(a-z]/.test(c))v=cmul(v,power());else return v}};
- const expr=()=>{let v=term();for(;;){if(s[i]==='+'){i++;v=cadd(v,term())}else if(s[i]==='-'){i++;v=csub(v,term())}else return v}};
- const v=expr();if(i<s.length)err();return v}
-function cEval(src){const n=cNorm(src);ST=!(cplxMode||/(^|[^a-z])i([^a-z]|$)/.test(n));const v=cCore(n,{});return ST&&isC(v)?NaN:v}
-/* affichage */
-function cFmt(v){if(typeof v!=='number'||isNaN(v))return 'Erreur';if(!isFinite(v))return v>0?'∞':'-∞';if(Math.abs(v)<1e-12)return '0';const t=Number(v.toPrecision(12)),a=Math.abs(t);
- return(a>=1e12||a<1e-6)?t.toExponential(8).replace(/\.?0+e/,'e').replace('e+','×10^').replace('e-','×10^-'):String(t)}
-function cFmtV(v){if(!isC(v))return cFmt(v);if(isNaN(v.r)||isNaN(v.i))return 'Erreur';const a=cFmt(v.r),b=cFmt(Math.abs(v.i)),im=(b==='1'?'':b)+'i';return a==='0'?(v.i<0?'-':'')+im:a+(v.i<0?'-':'+')+im}
-function ratio(x,mq){let h1=1,h0=0,k1=0,k0=1,b=x;for(let n=0;n<20;n++){const a=Math.floor(b),h2=a*h1+h0,k2=a*k1+k0;h0=h1;h1=h2;k0=k1;k1=k2;if(k1>mq)return null;if(Math.abs(x-h1/k1)<1e-9*Math.max(1,Math.abs(x)))return[h1,k1];const f=b-a;if(f<1e-12)break;b=1/f}return null}
-function cFrac(v){if(typeof v!=='number'||!isFinite(v)||Math.abs(v)>1e9||v===Math.round(v))return '';const sg=v<0?'-':'',x=Math.abs(v);let r=ratio(x,1000);if(r&&r[1]>1)return sg+r[0]+'/'+r[1];
- r=ratio(x/Math.PI,100);if(r){const p=r[0]===1?'π':r[0]+'π';return sg+(r[1]>1?p+'/'+r[1]:p)}return ''}
-function cExtra(v,src){if(isC(v)){const a=carg(v)/(cdeg?Math.PI/180:1);return '|z| = '+cFmt(cabs(v))+' ; arg = '+cFmt(a)+(cdeg?'°':' rad')}
- if(typeof v!=='number'||!isFinite(v))return '';const f=cFrac(v);return f?(/(integral|int|lim|solve|deriv)\(/.test(cNorm(src))?'≈ ':'= ')+f:''}
-/* équations */
-const fmtZ=z=>isC(z)?cFmtV(z):cFmt(z),eqL=(n,z)=>`<div>${n} = <b>${fmtZ(z)}</b>${!isC(z)&&cFrac(z)?` <span class="mu">(= ${cFrac(z)})</span>`:''}</div>`;
-function solQ(a,b,c){if(a===0){if(b===0)return c===0?'<div><b>Infinité de solutions</b></div>':'<div><b>Aucune solution</b></div>';return eqL('x',-c/b)}
- const d=b*b-4*a*c,h=`<div class="mu">Δ = ${cFmt(d)}</div>`;
- if(d>0){const q=Math.sqrt(d),r=[(-b-q)/(2*a),(-b+q)/(2*a)].sort((x,y)=>x-y);return h+'<div><b>Deux solutions réelles</b></div>'+eqL('x₁',r[0])+eqL('x₂',r[1])}
- if(d===0)return h+'<div><b>Solution double</b></div>'+eqL('x₀',-b/(2*a));
- const q=Math.abs(Math.sqrt(-d)/(2*a)),p=-b/(2*a);return h+'<div><b>Deux solutions complexes</b></div>'+eqL('z₁',Cx(p,-q))+eqL('z₂',Cx(p,q))}
-function solC(a,b,c,d){if(a===0)return solQ(b,c,d);const p=b/a,q=c/a,r=d/a,A=q-p*p/3,B=2*p*p*p/27-p*q/3+r,sh=p/3,D=B*B/4+A*A*A/27;let t,ttl;
- if(Math.abs(D)<=1e-12*Math.max(1,B*B/4,Math.abs(A*A*A/27))){if(Math.abs(A)<1e-12&&Math.abs(B)<1e-12){t=[-sh];ttl='Solution triple'}else{const u=Math.cbrt(-B/2);t=[2*u-sh,-u-sh];ttl='Solution double'}}
- else if(D>0){const sd=Math.sqrt(D),u=Math.cbrt(-B/2+sd),v=Math.cbrt(-B/2-sd),s=u+v;t=[s-sh,Cx(-s/2-sh,-Math.sqrt(3)/2*Math.abs(u-v)),Cx(-s/2-sh,Math.sqrt(3)/2*Math.abs(u-v))];ttl='Une solution réelle et deux complexes'}
- else{const m=2*Math.sqrt(-A/3),th=Math.acos(Math.max(-1,Math.min(1,3*B/(A*m))))/3;t=[0,1,2].map(k=>m*Math.cos(th-2*Math.PI*k/3)-sh).sort((x,y)=>x-y);ttl='Trois solutions réelles'}
- let n=0;return `<div><b>${ttl}</b></div>`+t.map(z=>isC(z)?eqL('z'+'₁₂₃'[n++],z):eqL('x'+'₁₂₃'[n++],z)).join('')}
-function solS(a1,b1,c1,a2,b2,c2){const D=a1*b2-a2*b1;if(Math.abs(D)<1e-12)return '<div><b>Pas de solution unique</b></div><div class="mu">Droites parallèles ou confondues</div>';return `<div class="mu">Δ = ${cFmt(D)}</div>`+eqL('x',(c1*b2-c2*b1)/D)+eqL('y',(a1*c2-a2*c1)/D)}
-function eqUI(){const K={'2':['a','b','c'],'3':['a','b','c','d'],'s':['a₁','b₁','c₁','a₂','b₂','c₂']};
- return `<div class="row" style="margin-bottom:10px"><select id="eqt" style="width:100%" onchange="eqKind=this.value;openTools('calc')">${opts([['2','Degré 2 : ax² + bx + c = 0'],['3','Degré 3 : ax³ + bx² + cx + d = 0'],['s','Système 2×2 : a₁x + b₁y = c₁ , a₂x + b₂y = c₂']],eqKind)}</select></div><div class="row" style="margin-bottom:10px">${K[eqKind].map((n,j)=>`<label class="ck" style="gap:4px">${n}<input id="eq${j}" placeholder="0" onkeydown="if(event.key==='Enter')eqRun()"></label>`).join('')}</div><button class="p" onclick="eqRun()">Résoudre</button><div id="eqo" style="margin-top:12px;direction:ltr;text-align:start"></div>`}
-function eqRun(){const o=$('#eqo'),n=eqKind=='s'?6:eqKind=='3'?4:3,v=[];ST=true;
- for(let j=0;j<n;j++){const e=$('#eq'+j),t=e&&e.value.trim()?e.value:'0';try{const z=cCore(cNorm(t),{});v.push(typeof z==='number'?z:NaN)}catch(_){v.push(NaN)}}
- if(v.some(isNaN)){o.innerHTML='<span class="err">Erreur</span>';return}
- o.innerHTML=eqKind=='2'?solQ(...v):eqKind=='3'?solC(...v):solS(...v)}
-/* table de valeurs */
-function tblUI(){return `<div class="row" style="margin-bottom:8px"><input id="tf" placeholder="f(x) = x^2 - 3x + 2" style="flex:1;direction:ltr" value="${esc(tblF)}"></div><div class="row" style="margin-bottom:10px"><label class="ck">De <input id="t1" value="-5"></label><label class="ck">À <input id="t2" value="5"></label><label class="ck">Pas <input id="t3" value="1"></label></div><button class="p" onclick="tblRun()">Générer</button><div id="tbo" style="margin-top:12px;max-height:46vh;overflow:auto;direction:ltr"></div>`}
-function tblRun(){const f=$('#tf').value.replace(/^\s*[fy]\s*(\(x\))?\s*=/i,''),a=parseFloat($('#t1').value),b=parseFloat($('#t2').value),h=parseFloat($('#t3').value),o=$('#tbo');tblF=f;
- if(!f.trim()||isNaN(a)||isNaN(b)||!(h>0)||b<a){o.innerHTML='<span class="err">Erreur</span>';return}
- const n=cNorm(f);ST=!(cplxMode||/(^|[^a-z])i([^a-z]|$)/.test(n));let rows='',k=0;
- for(let x=a;x<=b+1e-9&&k<200;x=a+(++k)*h){let y;try{y=cCore(n,{x:Number(x.toFixed(10))});if(ST&&isC(y))y=NaN}catch(_){y=NaN}rows+=`<tr><td>${cFmt(x)}</td><td>${cFmtV(y)}</td></tr>`}
- o.innerHTML=`<table><tr><th>x</th><th>f(x)</th></tr>${rows}</table>`}
-/* clavier */
-const CK=[['DEG','deg','fn'],['(','(','fn'],[')',')','fn'],['⌫','bs','ac'],['AC','ac','ac'],
- ['sin','sin(','fn'],['cos','cos(','fn'],['tan','tan(','fn'],['π','π','fn'],['e','e','fn'],
- ['sin⁻¹','asin(','fn'],['cos⁻¹','acos(','fn'],['tan⁻¹','atan(','fn'],['ln','ln(','fn'],['log','log(','fn'],
- ['√','√(','fn'],['x²','^2','fn'],['xʸ','^','fn'],['n!','!','fn'],['Ans','ans','fn'],
- ['7','7',''],['8','8',''],['9','9',''],['÷','÷','op'],['%','%','op'],
- ['4','4',''],['5','5',''],['6','6',''],['×','×','op'],['|x|','abs(','fn'],
- ['1','1',''],['2','2',''],['3','3',''],['−','-','op'],['eˣ','exp(','fn'],
- ['0','0',''],['.','.',''],['×10ˣ','×10^','fn'],['+','+','op'],['=','eq','eq']];
-const CK2=[['DEG','deg','fn'],['(','(','fn'],[')',')','fn'],['⌫','bs','ac'],['AC','ac','ac'],
- ['x','x','fn'],['i','i','fn'],['∞','inf','fn'],[',',',','fn'],['→','→','op'],
- ['∫','integral(','fn'],['d/dx','deriv(','fn'],['lim','lim(','fn'],['solve','solve(','fn'],['Σ','sum(','fn'],
- ['∏','prod(','fn'],['Re','re(','fn'],['Im','im(','fn'],['arg','arg(','fn'],['conj','conj(','fn'],
- ['|z|','abs(','fn'],['nCr','ncr(','fn'],['nPr','npr(','fn'],['∛','cbrt(','fn'],['log₂','log2(','fn'],
- ['A','a','fn'],['B','b','fn'],['C','c','fn'],['M','m','fn'],['ℂ','cplx','fn'],
- ['sinh','sinh(','fn'],['cosh','cosh(','fn'],['tanh','tanh(','fn'],['Ans','ans','fn'],['=','eq','eq']];
-function calcMain(){const K=calcTab=='adv'?CK2:CK;return `<div class="cdisp"><input id="ce" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0" oninput="cLive()" onkeydown="if(event.key==='Enter'){event.preventDefault();cRun()}"><div class="cres" id="cr"></div><div class="mu" id="cx" style="text-align:end;direction:ltr;min-height:18px"></div><div class="chist" id="chs">${ch.map((x,j)=>`<div onclick="cUse(${j})">${esc(x[0])} = ${esc(x[1])}</div>`).join('')}</div></div><div class="ckeys">${K.map((k,j)=>`<button class="${k[2]}${k[1]=='cplx'&&cplxMode?' eq':''}" onclick="cKey(${j})">${k[1]=='deg'?(cdeg?'DEG':'RAD'):k[1]=='cplx'?(cplxMode?'ℂ ✓':'ℂ'):k[0]}</button>`).join('')}</div>`}
-function calcUI(){const T=[['base','Base'],['adv','Avancé'],['eq','Équations'],['tbl','Table']];
- return `<div class="calc"><div class="chips" style="justify-content:center">${T.map(t=>`<button class="${t[0]==calcTab?'on':''}" onclick="cTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${calcTab=='eq'?eqUI():calcTab=='tbl'?tblUI():calcMain()}</div>`}
-function cTab(t){calcTab=t;openTools('calc')}
-function cRerender(){const v=($('#ce')||{}).value||'';openTools('calc');const e=$('#ce');if(e){e.value=v;cLive()}}
-function cKey(j){const e=$('#ce'),k=(calcTab=='adv'?CK2:CK)[j][1];if(!e)return;
- if(k==='ac'){e.value='';$('#cr').textContent='';$('#cx').textContent='';return}
- if(k==='eq')return cRun();
- if(k==='deg'){cdeg=!cdeg;return cRerender()}
- if(k==='cplx'){cplxMode=!cplxMode;return cRerender()}
- if(k==='bs'){const p=e.selectionStart,q=e.selectionEnd;if(p!==q)e.setRangeText('',p,q,'end');else if(p>0)e.setRangeText('',p-1,p,'end');cLive();return}
- const p=e.selectionStart??e.value.length,q=e.selectionEnd??p;e.setRangeText(k,p,q,'end');cLive()}
-const cSplit=t=>{const m=/^(.*?)(?:→|->)\s*([abcm])\s*$/i.exec(t);return m?[m[1],m[2].toLowerCase()]:[t,null]};
-function cLive(){const e=$('#ce'),r=$('#cr'),x=$('#cx');if(!e||!r)return;r.className='cres lv';x.textContent='';try{const t=cSplit(e.value)[0];r.textContent=t.trim()?cFmtV(cEval(t)):''}catch(_){r.textContent=''}}
-function cRun(){const e=$('#ce'),r=$('#cr'),x=$('#cx');if(!e||!e.value.trim())return;r.className='cres';
- try{const[t,nm]=cSplit(e.value),v=cEval(t),s=cFmtV(v);r.textContent=s;x.textContent=s==='Erreur'?'':cExtra(v,t);
-  if(s!=='Erreur'){cans=v;if(nm)MEM[nm]=v;ch.unshift([e.value,s]);ch=ch.slice(0,6);$('#chs').innerHTML=ch.map((y,j)=>`<div onclick="cUse(${j})">${esc(y[0])} = ${esc(y[1])}</div>`).join('')}}
- catch(_){r.textContent='Erreur';x.textContent=''}}
-function cUse(j){const e=$('#ce');if(e&&ch[j]){e.value=ch[j][0];cLive();e.focus()}}
-/* GeoGebra */
-function ggUI(k){if(!navigator.onLine)return '<div class="empty">'+ILL.empty+'GeoGebra nécessite une connexion Internet.</div>';
- const u='https://www.geogebra.org/'+k+'?embed&lang='+(lang=='ar'?'ar':'fr');
- return `<iframe class="gg" src="${u}" allowfullscreen loading="lazy"></iframe><p class="mu" style="margin:8px 0 0">GeoGebra · <a href="https://www.geogebra.org/${k}" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a></p>`}
-function openTools(tab){const old=$('#cm');if(old)old.remove();toolTab=typeof tab==='string'?tab:toolTab;
- const T=[['calc','Calculatrice'],['graphing','Graphique'],['geometry','Géométrie'],['3d','3D'],['cas','CAS']],d=document.createElement('div');d.id='cm';
- d.innerHTML=`<div class="mb tools"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="chips" style="margin:0">${T.map(t=>`<button class="${t[0]==toolTab?'on':''}" onclick="openTools('${t[0]}')">${t[1]}</button>`).join('')}</div><button onclick="askClose()">✕</button></div>${toolTab=='calc'?calcUI():ggUI(toolTab)}</div>`;mod(d);
- if(toolTab=='calc'&&(calcTab=='base'||calcTab=='adv'))setTimeout(()=>{const e=$('#ce');if(e)e.focus()},0)}
 const VAPID_PUB='BNs3J5UGaJzeSPEONKDM8cUmPFMbYJSEzTEmcFOiOBfnaOSaxqcc99Mg701G3WDOZInsOeWlF7R_yIDGGOZgyzs';
 const b64u=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
