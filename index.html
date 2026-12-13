@@ -109,11 +109,11 @@ tr[draggable=true]{cursor:grab}
 .side button:nth-child(5) span{color:#D6457A}.side button:nth-child(6) span{color:#1E9E6A}.side button:nth-child(7) span{color:#6B5BD6}.side button:nth-child(8) span{color:#1B4B8F}
 @media(max-width:760px){.msgs{grid-template-columns:1fr}.side button{flex:1 0 62px}}
 .side button:nth-child(9) span{color:#E0902F}
-/* Laboratoire GeoGebra */
-.lab{display:flex;align-items:center;gap:16px;width:100%;text-align:start;padding:18px;margin-bottom:14px;border:0;border-radius:var(--r);color:#fff;background-color:#0B2545;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:22px 22px;box-shadow:var(--sh);overflow:hidden}
+/* Espace GeoGebra */
+.lab{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:8px 12px;margin-bottom:12px;border:0;border-radius:var(--r);color:#fff;background-color:#0B2545;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:22px 22px;box-shadow:var(--sh);overflow:hidden}
 .lab:hover{filter:brightness(1.12)}.lab:focus-visible{outline:3px solid #E0902F;outline-offset:2px}
-.lab svg{flex:none;width:92px;height:64px}.lab .t{flex:1;min-width:0;display:grid;gap:2px}.lab b{font-size:18px}.lab small{font-size:13px;opacity:.82;font-weight:400}
-.lab .go{flex:none;background:#fff;color:#0B2545;font-weight:700;font-size:13px;padding:8px 16px;border-radius:99px}
+.lab svg{flex:none;width:34px;height:24px}.lab .t{flex:1;min-width:0;display:grid;gap:2px}.lab b{font-size:15px}
+.lab .go{flex:none;background:#fff;color:#0B2545;font-weight:700;font-size:12px;padding:3px 14px;border-radius:99px}
 #ggb{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
 #ggb .gh{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#0B2545;color:#fff}
 #ggb .gh b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -123,7 +123,8 @@ tr[draggable=true]{cursor:grab}
 #ggb .gm button.on{color:#0B2545;border-bottom-color:#E0902F;font-weight:700}
 #ggbw{flex:1;min-height:0;position:relative;overflow:hidden;direction:ltr}
 #ggbl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center;color:var(--mu);background:#fff}
-@media(max-width:560px){.lab svg{display:none}.lab .go{padding:7px 12px}#ggb .gh .lb{display:none}}
+@media(max-width:760px){button.lab{min-height:0}}
+@media(max-width:560px){#ggb .gh .lb{display:none}}
 @media print{body{display:none}}
 </style>
 </head>
@@ -190,12 +191,12 @@ async function register(){
 const GM=[['graphing','Graphique','الدوال'],['geometry','Géométrie','الهندسة'],['3d','3D','الفضاء'],['cas','Calcul formel','الحساب الرمزي'],['scientific','Calculatrice','الآلة الحاسبة']];
 let gg=null,ggMode='graphing',ggLib=null;
 const gt=(fr,ar)=>lang=='ar'?ar:fr,gKey=m=>'m4a_ggb_'+(P?P.id:'')+'_'+m;
-function labCard(){return `<button class="lab" onclick="openGgb()"><svg viewBox="0 0 92 64" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M4 48H88M30 4V60" stroke="#fff" stroke-opacity=".5"/><path d="M10 8Q42 96 80 6" stroke="#E0902F" stroke-width="3"/><path d="M6 56L86 18" stroke="#8FC1FF" stroke-width="2"/><g fill="#fff"><circle cx="22" cy="35" r="3"/><circle cx="68" cy="28" r="3"/></g></svg><span class="t"><b>${gt('Laboratoire GeoGebra','مختبر GeoGebra')}</b><small>${gt('Tracez des courbes, construisez des figures, explorez l\'espace.','ارسم المنحنيات، أنشئ الأشكال، واستكشف الفضاء.')}</small></span><span class="go">${gt('Ouvrir','فتح')}</span></button>`}
+function labCard(){return `<button class="lab" onclick="openGgb()"><svg viewBox="0 0 92 64" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M4 48H88M30 4V60" stroke="#fff" stroke-opacity=".5"/><path d="M10 8Q42 96 80 6" stroke="#E0902F" stroke-width="3"/><path d="M6 56L86 18" stroke="#8FC1FF" stroke-width="2"/><g fill="#fff"><circle cx="22" cy="35" r="3"/><circle cx="68" cy="28" r="3"/></g></svg><span class="t"><b>${gt('Espace GeoGebra','فضاء GeoGebra')}</b></span><span class="go">${gt('Ouvrir','فتح')}</span></button>`}
 function loadGgb(){return ggLib||(ggLib=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='https://www.geogebra.org/apps/deployggb.js';e.onload=ok;e.onerror=()=>{ggLib=null;e.remove();ko()};document.head.appendChild(e)}))}
 function openGgb(){
   if(gg)return;
   const d=document.createElement('div');d.id='ggb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.dir=lang=='ar'?'rtl':'ltr';
-  d.innerHTML=`<div class="gh"><button id="gx" aria-label="${gt('Fermer','إغلاق')}">✕</button><b>${gt('Laboratoire GeoGebra','مختبر GeoGebra')}</b><button id="gr">↺ <span class="lb">${gt('Effacer','مسح')}</span></button><button id="gi">⬇ <span class="lb">${gt('Image','صورة')}</span></button></div><div class="gm">${GM.map(m=>`<button data-m="${m[0]}">${gt(m[1],m[2])}</button>`).join('')}</div><div id="ggbw"></div>`;
+  d.innerHTML=`<div class="gh"><button id="gx" aria-label="${gt('Fermer','إغلاق')}">✕</button><b>${gt('Espace GeoGebra','فضاء GeoGebra')}</b><button id="gr">↺ <span class="lb">${gt('Effacer','مسح')}</span></button><button id="gi">⬇ <span class="lb">${gt('Image','صورة')}</span></button></div><div class="gm">${GM.map(m=>`<button data-m="${m[0]}">${gt(m[1],m[2])}</button>`).join('')}</div><div id="ggbw"></div>`;
   document.body.appendChild(d);document.body.style.overflow='hidden';
   gg={el:d,api:null,n:0,timer:setInterval(saveGgb,10000)};
   gg.ro=new ResizeObserver(()=>{if(gg&&gg.api){const w=gg.el.querySelector('#ggbw');gg.api.setSize(w.clientWidth,w.clientHeight)}});gg.ro.observe(d.querySelector('#ggbw'));
