@@ -125,6 +125,35 @@ tr[draggable=true]{cursor:grab}
 #ggbl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center;color:var(--mu);background:#fff}
 @media(max-width:760px){button.lab{min-height:0}}
 @media(max-width:560px){#ggb .gh .lb{display:none}}
+/* Tableau */
+.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:12px}.labs .lab{margin:0}
+.lab em{flex:none;font-style:normal;display:grid;place-items:center;width:34px;height:24px;font-size:19px}
+#bt{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--bd);flex:none;align-items:center}
+#bt button{flex:none;min-width:40px;padding:6px 10px}#bt button.on{background:#0B2545;color:#fff}
+#bt .c{width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--bd)}#bt .c.on{box-shadow:0 0 0 3px #E0902F}
+#bw{flex:1;min-height:0;position:relative}#bw.q{background-image:linear-gradient(#DCE6EC 1px,transparent 1px),linear-gradient(90deg,#DCE6EC 1px,transparent 1px);background-size:25px 25px}
+#bw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+/* Organiseur de révision */
+#pl{flex:1;min-height:0;overflow:auto;padding:12px}#pl>*{max-width:720px;margin-inline:auto}
+#pt{text-align:center;background:#0B2545;color:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px}
+#pt b{display:block;font-size:46px;font-variant-numeric:tabular-nums;direction:ltr}#pt .row{justify-content:center}
+#pt button,#pt input{background:#ffffff1a;color:#fff;border:1px solid #ffffff40;padding:7px 12px}#pt input{width:80px;text-align:center}#pt button.on{background:#E0902F;border-color:#E0902F}
+#pf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}#pf select,#pf input{min-width:0;width:100%}#pf .f{grid-column:1/-1}#pf label{margin:0}
+#pl>#pw{max-width:1100px}.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+.tg{display:grid;grid-template-columns:44px repeat(7,minmax(86px,1fr));min-width:646px}
+.dh{padding:8px 2px;text-align:center;font-weight:700;font-size:12px;background:#0B2545;color:#fff}.dh.now{background:#E0902F}
+.hr{position:sticky;inset-inline-start:0;background:var(--card);z-index:2}div.hr span{display:block;height:48px;font-size:11px;color:var(--mu);text-align:center;border-top:1px solid var(--bd)}
+.tc7{position:relative;border-inline-start:1px solid var(--bd);background:repeating-linear-gradient(var(--bd) 0 1px,transparent 1px 48px);cursor:pointer}
+.tg .ev{position:absolute;display:block;min-height:0;overflow:hidden;padding:2px 4px;border:1px solid #fff;border-radius:8px;background:#1B4B8F;color:#fff;font-size:11px;line-height:1.3;text-align:start;overflow-wrap:anywhere}
+.tg .ev b,.tg .ev small{display:block}.tg .ev.ok{background:#168a5b}
+#pl>#pv2,#pl>#pw{max-width:1100px}#pf [hidden]{display:none}#pf .ck{justify-content:flex-start}#pf .ck input{width:18px!important;min-height:0}
+.pn{display:flex;gap:8px;align-items:center;margin-bottom:8px}.pn b{flex:1;text-align:center}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(68px,1fr));min-width:480px;gap:1px;background:var(--bd)}
+.cg .cd{display:flex;flex-direction:column;gap:2px;min-height:76px;min-width:0;padding:3px;border:0;border-radius:0;text-align:start;font-size:10px}
+.cg .cd.off{background:var(--soft);opacity:.4}.cg .cd.now{box-shadow:inset 0 0 0 2px #E0902F}
+.cd span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#1B4B8F;color:#fff;border-radius:4px;padding:0 4px}.cd span.ok{background:#168a5b}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp label:first-child{grid-column:1/-1}.pp label{margin:0}.pp input{width:100%;min-width:0}
+.yg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.yg button{display:grid;gap:3px;text-align:start}
 @media print{body{display:none}}
 </style>
 </head>
@@ -226,8 +255,121 @@ function ggImage(){
   const save=v=>{const a=document.createElement('a');a.href='data:image/png;base64,'+v;a.download='geogebra-'+ggMode+'.png';document.body.appendChild(a);a.click();a.remove()};
   try{if(ggMode=='3d')gg.api.getScreenshotBase64(save);else save(gg.api.getPNGBase64(2,false,144))}catch(e){toast(gt('Export impossible.','تعذر حفظ الصورة.'),1)}
 }
-function closeGgb(){if(!gg)return;saveGgb();clearInterval(gg.timer);gg.ro.disconnect();try{gg.api&&gg.api.remove()}catch(e){}gg.el.remove();gg=null;document.body.style.overflow=''}
+function closeGgb(){if(!gg){const e=$('#ggb');if(e){e.remove();document.body.style.overflow=''}return}saveGgb();clearInterval(gg.timer);gg.ro.disconnect();try{gg.api&&gg.api.remove()}catch(e){}gg.el.remove();gg=null;document.body.style.overflow=''}
 addEventListener('pagehide',saveGgb);
+/* TABLEAU */
+function labs(){const b=(fn,i,t)=>`<button class="lab" onclick="${fn}()"><em>${i}</em><span class="t"><b>${t}</b></span><span class="go">${gt('Ouvrir','فتح')}</span></button>`;
+  return `<div class="labs">${labCard()}${b('openBoard','✏️',gt('Mon tableau','سبورتي'))}${b('openPlan','🗓️',gt('Mon planning','منظم المراجعة'))}</div>`}
+function openPanel(title,body){if($('#ggb'))return null;const d=document.createElement('div');d.id='ggb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.dir=lang=='ar'?'rtl':'ltr';
+  d.innerHTML=`<div class="gh"><button id="gx" aria-label="${gt('Fermer','إغلاق')}">✕</button><b>${title}</b></div>${body}`;
+  document.body.appendChild(d);document.body.style.overflow='hidden';d.querySelector('#gx').onclick=closeGgb;return d}
+function openBoard(){
+  const cols=['#0B2545','#1B4B8F','#c0392b','#168a5b'];
+  const d=openPanel(gt('Mon tableau','سبورتي'),`<div id="bt">${cols.map(c=>`<button class="c" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<button data-w="2">${gt('Fin','رفيع')}</button><button data-w="5">${gt('Épais','غليظ')}</button><button id="be">${gt('Gomme','ممحاة')}</button><button id="bu">↶ ${gt('Annuler','تراجع')}</button><button id="bg">▦ ${gt('Quadrillage','تربيعات')}</button><button id="bx">🗑 ${gt('Tout effacer','مسح الكل')}</button><button id="bs">⬇ ${gt('Image','صورة')}</button></div><div id="bw" class="q"><canvas></canvas></div>`);
+  if(!d)return;
+  const key='m4a_board_'+P.id,w=d.querySelector('#bw'),cv=w.firstChild,x=cv.getContext('2d');
+  let st=[],cur=null,col=cols[0],wd=2,er=false;try{st=JSON.parse(localStorage.getItem(key))||[]}catch(e){}
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+  const line=o=>{x.globalCompositeOperation=o.e?'destination-out':'source-over';x.strokeStyle=o.c;x.lineWidth=o.e?24:o.w;x.lineCap=x.lineJoin='round';x.beginPath();o.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));if(o.p.length==1)x.lineTo(o.p[0][0]+.1,o.p[0][1]);x.stroke()};
+  const draw=()=>{const r=devicePixelRatio||1;cv.width=w.clientWidth*r;cv.height=w.clientHeight*r;x.setTransform(r,0,0,r,0,0);st.forEach(line)};
+  const mark=()=>d.querySelectorAll('#bt button').forEach(b=>b.classList.toggle('on',b.id=='be'?er:(!er&&b.dataset.c===col)||+b.dataset.w===wd));
+  const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)]};
+  let pid=null;
+  cv.onpointerdown=e=>{if(pid!==null)return;pid=e.pointerId;cv.setPointerCapture(pid);cur={c:col,w:wd,e:er,p:[pt(e)]};st.push(cur);line(cur)};
+  cv.onpointermove=e=>{if(e.pointerId!==pid||!cur)return;const q=pt(e),a=cur.p[cur.p.length-1];cur.p.push(q);line({...cur,p:[a,q]})};
+  cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!==pid)return;pid=cur=null;save()};
+  d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;er=false;mark()});
+  d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{wd=+b.dataset.w;er=false;mark()});
+  d.querySelector('#be').onclick=()=>{er=!er;mark()};
+  d.querySelector('#bu').onclick=()=>{st.pop();draw();save()};
+  d.querySelector('#bg').onclick=()=>w.classList.toggle('q');
+  d.querySelector('#bx').onclick=()=>ask(gt('Tout effacer ?','هل تريد مسح السبورة كلها؟'),gt('Effacer','مسح'),()=>{st=[];draw();save()});
+  d.querySelector('#bs').onclick=()=>{const o=document.createElement('canvas'),g=o.getContext('2d'),r=cv.width/w.clientWidth;o.width=cv.width;o.height=cv.height;g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);
+    if(w.classList.contains('q')){g.fillStyle='#DCE6EC';for(let i=0;i<o.width;i+=25*r)g.fillRect(i,0,r,o.height);for(let j=0;j<o.height;j+=25*r)g.fillRect(0,j,o.width,r)}
+    g.drawImage(cv,0,0);const a=document.createElement('a');a.href=o.toDataURL('image/png');a.download='tableau.png';document.body.appendChild(a);a.click();a.remove()};
+  new ResizeObserver(draw).observe(w);mark();
+}
+/* ORGANISEUR */
+let tm=null,tmInt=null;
+const tmKey=()=>'m4a_timer_'+(P?P.id:'');
+const tmLeft=()=>tm?(tm.end?Math.max(0,Math.ceil((tm.end-Date.now())/1000)):tm.left):25*60;
+const tmSave=()=>{try{tm?localStorage.setItem(tmKey(),JSON.stringify(tm)):localStorage.removeItem(tmKey())}catch(e){}};
+function tmPaint(){const c=$('#clk');if(!c)return;const n=tmLeft();c.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');$('#tgo').textContent=tm&&tm.end?gt('Pause','إيقاف مؤقت'):gt('Démarrer','ابدأ')}
+let tmAc=null;
+function beep(){try{[0,.4,.8].forEach(t=>{const o=tmAc.createOscillator();o.connect(tmAc.destination);o.frequency.value=880;o.start(tmAc.currentTime+t);o.stop(tmAc.currentTime+t+.25)})}catch(e){}if(navigator.vibrate)navigator.vibrate([300,150,300])}
+function tmTick(){if(!P||!tm||!tm.end){clearInterval(tmInt);tmInt=null}else if(!tmLeft()){tm=null;tmSave();beep();toast(gt('Temps écoulé, prenez une pause !','انتهى الوقت، خذ استراحة!'))}tmPaint()}
+function tmRun(){if(!tmInt)tmInt=setInterval(tmTick,500)}
+function openPlan(){
+  const ar=lang=='ar',loc=ar?'ar-MA':'fr-FR';
+  const DN=ar?['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']:['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  const d=openPanel(gt('Organiseur de révision','منظم المراجعة'),`<div id="pl"><div id="pt"><b id="clk"></b><div class="row">${[15,25,45].map(m=>`<button data-min="${m}">${m} ${gt('min','د')}</button>`).join('')}<input id="tc" type="number" min="1" max="180" placeholder="${gt('Autre','آخر')}"></div><div class="row" style="margin-top:8px"><button class="on" id="tgo"></button><button id="trs">↺ ${gt('Réinitialiser','إعادة')}</button></div></div>
+  <div id="pf" class="card"><label class="f">${gt('Tâche','المهمة')}<input id="kt" maxlength="120" dir="auto" placeholder="${gt('Ex : exercices sur les limites','مثال: تمارين النهايات')}"></label><label>${gt('Date','التاريخ')}<input id="kd" type="date"></label><label>${gt('De','من')}<input id="ks" type="time" value="18:00"></label><label>${gt('À','إلى')}<input id="ke" type="time" value="19:00"></label><label class="ck f"><input id="kr" type="checkbox"> ${gt('Répéter chaque semaine','تتكرر كل أسبوع')}</label><label class="f" id="kul">${gt('Jusqu’au (facultatif)','إلى غاية (اختياري)')}<input id="ku" type="date"></label><button class="p f" id="ka"></button></div>
+  <div id="pv2" class="chips">${[['w','Semaine','أسبوع'],['m','Mois','شهر'],['p','Période','مرحلة'],['y','Année','سنة']].map(v=>`<button data-v="${v[0]}">${gt(v[1],v[2])}</button>`).join('')}</div><div id="pw"></div></div>`);
+  if(!d)return;
+  const key='m4a_plan_'+P.id,q=x=>d.querySelector(x),f2=x=>String(x).padStart(2,'0');
+  const iso=x=>x.getFullYear()+'-'+f2(x.getMonth()+1)+'-'+f2(x.getDate()),dt=x=>new Date(x+'T12:00'),add=(x,n)=>{const y=dt(x);y.setDate(y.getDate()+n);return iso(y)},wd=x=>(dt(x).getDay()+6)%7,mon=x=>add(x,-wd(x));
+  const fm=(x,o)=>dt(x).toLocaleDateString(loc,o),today=iso(new Date());
+  const get=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast(gt('Enregistrement impossible.','تعذر الحفظ.'),1)}};
+  let ks=get(key,[]).map(k=>{if(k.date)return k;const x=add(mon(today),k.d);return{id:k.id,t:k.t,s:k.s,e:k.e,date:x,rep:true,done:k.done===new Date(dt(mon(today))).toDateString()?[x]:[],skip:[]}});
+  let view='w',cur=today,ed=null,per=get(key+'_p',{n:'',a:today,b:add(today,41)});
+  const save=()=>put(key,ks);
+  const on=(k,x)=>(k.date===x||(k.rep&&x>k.date&&wd(x)===wd(k.date)&&(!k.until||x<=k.until)))&&!k.skip.includes(x);
+  const day=x=>ks.filter(k=>on(k,x)).sort((a,b)=>a.s.localeCompare(b.s));
+  const stats=(a,b)=>{let n=0,t=0;for(let x=a;x<=b;x=add(x,1))day(x).forEach(k=>{t++;if(k.done.includes(x))n++});return[n,t]};
+  const prog=(a,b)=>{const[n,t]=stats(a,b);return `<p class="mu">${gt('Réalisé','المنجز')} : ${n} / ${t}</p><div class="bar2" style="margin-bottom:10px"><i style="width:${t?n/t*100:0}%"></i></div>`};
+  const nav=t=>`<div class="pn"><button data-n="-1" aria-label="${gt('Précédent','السابق')}">${ar?'›':'‹'}</button><b>${t}</b><button data-n="1" aria-label="${gt('Suivant','التالي')}">${ar?'‹':'›'}</button><button data-n="0">${gt('Aujourd’hui','اليوم')}</button></div>`;
+  const cal=(a,b,month)=>{let h=`<div class="tw"><div class="cg">${DN.map(x=>`<span class="dh">${x}</span>`).join('')}`;
+    for(let x=mon(a);x<=b||wd(x);x=add(x,1)){const out=x<a||x>b,l=out?[]:day(x);h+=`<button class="cd ${out?'off':''} ${x===today?'now':''}" ${out?'disabled':`data-day="${x}"`}><small>${fm(x,month?{day:'numeric'}:{day:'numeric',month:'short'})}</small>${l.slice(0,3).map(k=>`<span dir="auto" class="${k.done.includes(x)?'ok':''}">${esc(k.t)}</span>`).join('')}${l.length>3?`<small>+${l.length-3}</small>`:''}</button>`}
+    return h+'</div></div>'};
+  const week=()=>{const a=mon(cur),days=DN.map((x,i)=>add(a,i)),mi=t=>+t.slice(0,2)*60+ +t.slice(3),H=48,all=days.flatMap(day);
+    const h0=Math.min(8,...all.map(k=>Math.floor(mi(k.s)/60))),h1=Math.max(22,...all.map(k=>Math.ceil(mi(k.e)/60))),hours=Array.from({length:h1-h0},(_,i)=>h0+i);
+    const col=x=>{const l=day(x),ends=[],lane=new Map();l.forEach(k=>{let j=ends.findIndex(e=>e<=mi(k.s));if(j<0)j=ends.length;ends[j]=mi(k.e);lane.set(k,j)});
+      return `<div class="tc7" data-d="${x}" style="height:${hours.length*H}px">${l.map(k=>{const ok=k.done.includes(x);return `<button class="ev ${ok?'ok':''}" data-id="${k.id}" data-x="${x}" style="top:${(mi(k.s)/60-h0)*H}px;height:${Math.max(22,(mi(k.e)-mi(k.s))/60*H-2)}px;left:${lane.get(k)*100/ends.length}%;width:${100/ends.length}%"><b dir="auto">${ok?'✓ ':''}${k.rep?'↻ ':''}${esc(k.t)}</b><small dir="ltr">${esc(k.s)}–${esc(k.e)}</small></button>`}).join('')}</div>`};
+    return nav(`${fm(a,{day:'numeric',month:'short'})} – ${fm(days[6],{day:'numeric',month:'short',year:'numeric'})}`)+prog(a,days[6])+`<p class="mu">${gt('Touchez une case vide pour ajouter, une tâche pour la gérer.','المس خانة فارغة للإضافة، أو مهمة للتحكم فيها.')}</p><div class="tw"><div class="tg"><span class="hr"></span>${days.map((x,i)=>`<span class="dh ${x===today?'now':''}">${DN[i]}<br>${fm(x,{day:'numeric',month:'numeric'})}</span>`).join('')}<div class="hr">${hours.map(h=>`<span dir="ltr">${h}:00</span>`).join('')}</div>${days.map(col).join('')}</div></div>`};
+  const bounds=x=>{const y=dt(x),m=new Date(y.getFullYear(),y.getMonth(),1,12),z=new Date(y.getFullYear(),y.getMonth()+1,0,12);return[iso(m),iso(z)]};
+  const month=()=>{const[a,b]=bounds(cur);return nav(fm(a,{month:'long',year:'numeric'}))+prog(a,b)+cal(a,b,true)};
+  const period=()=>{const ok=per.a&&per.b&&per.b>=per.a&&per.b<=add(per.a,366);return `<div class="pp card"><label>${gt('Nom de la période','اسم المرحلة')}<input data-p="n" dir="auto" maxlength="60" value="${esc(per.n)}" placeholder="${gt('Ex : avant le contrôle','مثال: قبل الفرض')}"></label><label>${gt('Du','من')}<input type="date" data-p="a" value="${per.a}"></label><label>${gt('Au','إلى')}<input type="date" data-p="b" value="${per.b}"></label></div>`+(ok?prog(per.a,per.b)+cal(per.a,per.b):`<p class="err">${gt('Vérifiez les dates (un an au maximum).','تحقق من التاريخين (سنة على الأكثر).')}</p>`)};
+  const year=()=>{const c=dt(cur),Y=c.getMonth()>=8?c.getFullYear():c.getFullYear()-1;let h=nav(`${Y} / ${Y+1}`)+prog(Y+'-09-01',(Y+1)+'-08-31')+'<div class="yg">';
+    for(let i=0;i<12;i++){const a=iso(new Date(Y,8+i,1,12)),[n,t]=stats(...bounds(a));h+=`<button data-mo="${a}"><b>${fm(a,{month:'long'})}</b><small>${n} / ${t}</small><span class="bar2"><i style="width:${t?n/t*100:0}%"></i></span></button>`}
+    return h+'</div>'};
+  const reset=()=>{ed=null;q('#kt').value='';q('#kr').checked=false;q('#ku').value='';q('#kul').hidden=true};
+  const goForm=()=>{q('#pf').scrollIntoView();q('#kt').focus()};
+  const draw=()=>{
+    q('#ka').textContent=ed?gt('Enregistrer la modification','حفظ التعديل'):gt('+ Ajouter','+ إضافة');
+    d.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+    q('#pw').innerHTML={w:week,m:month,p:period,y:year}[view]();
+    d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,c=dt(cur);cur=!n?today:view=='w'?add(cur,7*n):iso(new Date(c.getFullYear()+(view=='y'?n:0),c.getMonth()+(view=='m'?n:0),1,12));draw()});
+    d.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>{per[i.dataset.p]=i.value;put(key+'_p',per);draw()});
+    d.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{cur=b.dataset.day;view='w';reset();q('#kd').value=cur;draw();q('#pv2').scrollIntoView()});
+    d.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{cur=b.dataset.mo;view='m';draw()});
+    d.querySelectorAll('.tc7').forEach(c=>c.onclick=e=>{if(e.target!==c)return;const h=Math.min(23,+c.parentNode.querySelector('div.hr span').textContent.split(':')[0]+Math.floor((e.clientY-c.getBoundingClientRect().top)/48));
+      reset();q('#kd').value=c.dataset.d;q('#ks').value=f2(h)+':00';q('#ke').value=h<23?f2(h+1)+':00':'23:59';draw();goForm()});
+    d.querySelectorAll('.ev').forEach(r=>r.onclick=()=>{const k=ks.find(y=>y.id==r.dataset.id),x=r.dataset.x,ok=k.done.includes(x),m=document.createElement('div');m.id='cm';m.dir=d.dir;
+      m.innerHTML=`<div class="mb"><h3 style="margin-top:0" dir="auto">${esc(k.t)}</h3><p class="mu">${fm(x,{weekday:'long',day:'numeric',month:'long'})} · <span dir="ltr">${esc(k.s)} – ${esc(k.e)}</span></p><div class="row"><button class="g" data-a="ok">✓ ${ok?gt('Non terminée','غير منجزة'):gt('Terminée','منجزة')}</button><button data-a="ed">✎ ${gt('Modifier','تعديل')}</button>${k.rep?`<button class="d" data-a="one">${gt('Supprimer ce jour','حذف هذا اليوم')}</button>`:''}<button class="d" data-a="del">🗑 ${k.rep?gt('Supprimer tout','حذف الكل'):gt('Supprimer','حذف')}</button><button data-a="x">${gt('Fermer','إغلاق')}</button></div></div>`;
+      document.body.appendChild(m);
+      m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const act=b.dataset.a;m.remove();
+        if(act=='x')return;
+        if(act=='ed'){ed=k.id;q('#kt').value=k.t;q('#kd').value=k.date;q('#ks').value=k.s;q('#ke').value=k.e;q('#kr').checked=k.rep;q('#ku').value=k.until||'';q('#kul').hidden=!k.rep;draw();return goForm()}
+        if(act=='ok')k.done=ok?k.done.filter(y=>y!==x):k.done.concat(x);
+        if(act=='one')k.skip.push(x);
+        if(act=='del'){ks=ks.filter(y=>y!==k);if(ed===k.id)reset()}
+        save();draw()})})};
+  q('#kd').value=today;q('#kul').hidden=true;
+  q('#kr').onchange=()=>q('#kul').hidden=!q('#kr').checked;
+  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
+  q('#ka').onclick=()=>{const t=q('#kt').value.trim(),date=q('#kd').value,s=q('#ks').value,e=q('#ke').value,rep=q('#kr').checked,until=rep?q('#ku').value:'';
+    if(!t||!date)return toast(gt('Écrivez la tâche et la date.','اكتب المهمة والتاريخ.'),1);if(!s||!e||e<=s||(until&&until<date))return toast(gt('Vérifiez les horaires et les dates.','تحقق من التوقيت والتواريخ.'),1);
+    const o={t,date,s,e,rep,until};if(ed)Object.assign(ks.find(y=>y.id===ed),o);else ks.push({id:Date.now(),done:[],skip:[],...o});cur=date;reset();save();draw()};
+  save();
+  try{tm=JSON.parse(localStorage.getItem(tmKey()))}catch(e){}
+  if(tm&&tm.end&&tm.end<Date.now()){tm=null;tmSave()}
+  const set=m=>{if(!(m>=1&&m<=180))return;tm={end:0,left:Math.round(m*60)};tmSave();tmPaint()};
+  d.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>set(+b.dataset.min));
+  q('#tc').onchange=e=>set(+e.target.value);
+  q('#tgo').onclick=()=>{if(tm&&tm.end)tm={end:0,left:tmLeft()};else{try{tmAc=tmAc||new AudioContext();tmAc.resume()}catch(e){}tm={end:Date.now()+tmLeft()*1000,left:0};tmRun()}tmSave();tmPaint()};
+  q('#trs').onclick=()=>{tm=null;tmSave();tmPaint()};
+  if(tm&&tm.end)tmRun();tmPaint();draw();
+}
 /* STUDENT */
 function studentView(){
  if(!P)return'';
@@ -238,7 +380,7 @@ function studentView(){
  const list=(sec=='fav'?mineF.filter(f=>uf[f.id]?.fav&&(!ffd||uf[f.id].folder_id===ffd)):mineF.filter(f=>f.section===sec)).filter(f=>(!fsem||f.sem===fsem)&&(!q||(f.title+' '+(f.description||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(!!b.pin-!!a.pin)||new Date(b.created_at)-new Date(a.created_at));
  const nw=f=>Date.now()-new Date(f.created_at)<7*864e5&&!uf[f.id]?.seen;
  const TI={lecons:'book',exercices:'pencil',devoirs:'filetext',autres:'paperclip',fav:'star'},nm=(P.full_name||P.massar).split(' ')[0];
- return (offlineMode?offBanner():'')+cont()+labCard()+annCards(lv,sec)+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
+ return (offlineMode?offBanner():'')+cont()+labs()+annCards(lv,sec)+`<div class="hd"><div><h2>${esc(nm)}</h2><span class="chip">${esc(lv)}</span></div>${!isT()&&lvs.length>1?`<div><label>Niveau</label><select onchange="cl=lvs[this.value];render()">${lvs.map((l,i)=>`<option value="${i}" ${l==lv?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}${isT()?`<div><label>Aperçu élève · niveau</label><select onchange="pl=this.value;render()">${opts(L,lv)}</select></div>`:''}</div>
  <div class="tiles">${SS(lv).concat([['fav','Mes favoris']]).map(x=>`<button class="tile s-${x[0]} ${x[0]==sec?'on':''}"${DEFD.includes(x[0])||x[0]=='fav'?'':` style="--sc:${cc(x[0])}"`} onclick="sec='${x[0]}';render()"><span class="ti">${ic(TI[x[0]]||'folder',20)}</span><span>${x[1]}</span><small>${cnt(x[0])}</small></button>`).join('')}</div>
  ${sec=='fav'?favChips():''}<div class="tool"><input placeholder="Rechercher…" value="${esc(q)}" onchange="q=this.value;render()"><select onchange="fsem=this.value;render()">${opts([['','Tous semestres'],'Semestre 1','Semestre 2'],fsem)}</select></div>
  <div class="grid">${list.map(f=>`<div class="fc s-${f.section}"${DEFD.includes(f.section)?'':` style="--sc:${cc(f.section)}"`}><div class="fh"><span class="pdf">PDF</span><div><b>${f.pin?'📌 ':''}${esc(f.title)}</b><div class="mu">${esc(f.sem||'')} ${esc(f.year||'')}</div></div></div><div>${nw(f)?'<span class="b">Nouveau</span>':''}${uf[f.id]?.seen?'<span class="b s">Vu</span>':''}${cmts.some(c=>c.file_id===f.id&&c.sender==='teacher'&&!c.read_by_student)?'<span class="b">Réponse</span>':''}</div>${f.description?`<p class="mu">${esc(f.description)}</p>`:''}${uf[f.id]?.last_page>1?`<div class="mu">↺ p. ${uf[f.id].last_page}</div>`:''}${/^https:\/\//.test(f.link||'')?`<a href="${esc(f.link)}" target="_blank" rel="noopener" class="mu">Ressource liée</a>`:''}${uf[f.id]?.note?`<div class="mu">${ic('pencil',12)} ${esc(uf[f.id].note.slice(0,70))}</div>`:''}<div class="row"><button class="p" onclick="openPdf('${f.id}')">Consulter</button><button class="ic" onclick="fav('${f.id}')">${uf[f.id]?.fav?'★':'☆'}</button>${f.offline?(offIds.has(f.id)?`<button class="ic" onclick="offDel('${f.id}')" title="Supprimer de cet appareil">✓ Hors ligne</button>`:`<button class="ic" onclick="offSave('${f.id}')">${ic('download',14)} Hors ligne</button>`):''}</div>${sec=='fav'&&fold.length?`<select onchange="mvFav('${f.id}',this.value)"><option value="">— Dossier —</option>${fold.map(d=>`<option value="${d.id}" ${uf[f.id]?.folder_id===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>${list.length?'':'<div class="empty">'+ILL.empty+'Aucun fichier.</div>'}`}
