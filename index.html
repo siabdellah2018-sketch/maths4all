@@ -168,6 +168,11 @@ html.dk .wk .tc7{background:repeating-linear-gradient(var(--bd) 0 1px,transparen
 html.dk .wk div.hr span:nth-child(n+19),html.dk .nx i{background:#3A2F18}
 html.dk #bw{background-color:#fff}
 .pk bdi[dir=ltr]{white-space:nowrap}
+#fab{position:fixed;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:flex-start}#fab[hidden]{display:none}
+#fi{display:flex;gap:8px;align-items:center;border:0;border-radius:99px;padding:10px 18px;background:#E0902F;color:#fff;box-shadow:0 6px 20px #0b254540;animation:fp 1.8s ease-out 6}#fi span{font-size:20px}#fi:active{transform:scale(.94)}
+#fx{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;margin-inline-start:-6px;margin-top:-8px;font-size:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+@keyframes fp{0%{box-shadow:0 0 0 0 #E0902Faa}70%{box-shadow:0 0 0 14px #E0902F00}100%{box-shadow:0 0 0 0 #E0902F00}}@media(prefers-reduced-motion:reduce){#fi{animation:none}}
+body:has(#fab:not([hidden])) .ft{padding-bottom:84px}
 @media print{body{display:none}}
 #ggb #pf{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:88%;overflow:auto;z-index:6;box-shadow:0 -8px 40px #0b254555}#ggb #pf[hidden],#kn[hidden]{display:none}
 #pb{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bd);flex:none}#pb button{border:0;border-radius:0;background:#fff;display:grid;justify-items:center;color:var(--mu);font-size:18px;padding:6px}#pb span{font-size:12px}#pb button.on{color:#0B2545;font-weight:700;box-shadow:inset 0 3px #E0902F}
@@ -223,8 +228,9 @@ async function load(){
  else if(P.status==='approved'){sx=(await sb.from('student_levels').select('*')).data||[];fls=(await sb.from('file_levels').select('*')).data||[];secs=(await sb.from('sections').select('*').order('position')).data||[];ann=(await sb.from('announcements').select('*')).data||[];fold=(await sb.from('fav_folders').select('*').order('created_at')).data||[];msgs=(await sb.from('messages').select('*').order('created_at')).data||[];cmts=(await sb.from('file_comments').select('*').order('created_at')).data||[];up=(await sb.from('user_prefs').select('*').maybeSingle()).data;if(!up){up={user_id:P.id,notif_seen_at:new Date().toISOString()};await sb.from('user_prefs').upsert(up)}files=(await sb.from('files').select('*').order('created_at',{ascending:false})).data||[];uf={};((await sb.from('user_files').select('*')).data||[]).forEach(r=>uf[r.file_id]=r)}}
 async function go(){await load();render();syncBadge();ensurePush();saveSnap();mcCheck()}
 function render(){
+ fab();
  if(pdf)return;
- $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">📲 ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
+ $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
  $('#who').textContent=P?(isT()?(lang=='ar'?'الأستاذ':'Professeur'):(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
  $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang();if(!P&&!reg)setTimeout(focusAuth,0)}
 async function kick(){closeGgb();await sb.auth.signOut();try{await idb.clear('pdf');await idb.clear('snap');offIds=new Set();hasSnap=false}catch(e){}if(pdf){pdf.remove();pdf=null}P=null;files=[];msg='Session ouverte sur un autre appareil. Reconnectez-vous.';await loadLv()}
@@ -961,9 +967,16 @@ function exportCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
 let dip=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
-const canInstall=()=>!standalone()&&!/; wv\)/.test(navigator.userAgent);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;render()});
-addEventListener('appinstalled',()=>{dip=null;render()});
+const isInst=v=>{try{if(v===undefined)return !!localStorage.getItem('m4a_inst');v?localStorage.setItem('m4a_inst','1'):localStorage.removeItem('m4a_inst')}catch(e){}return false};
+if(standalone())isInst(true);
+let fabOff=false;
+const canInstall=()=>!standalone()&&!isInst()&&!/; wv\)/.test(navigator.userAgent);
+function fab(){let f=document.getElementById('fab');
+  if(!f){f=document.createElement('div');f.id='fab';f.innerHTML='<button id="fi" type="button"><span>📲</span><b></b></button><button id="fx" type="button" aria-label="✕">✕</button>';document.body.appendChild(f);
+    f.querySelector('#fi').onclick=()=>install();f.querySelector('#fx').onclick=()=>{fabOff=true;f.hidden=true}}
+  f.hidden=fabOff||!canInstall();f.querySelector('b').textContent=lang=='ar'?'تثبيت التطبيق':'Installer l’app'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;isInst(false);render()});
+addEventListener('appinstalled',()=>{dip=null;isInst(true);render()});
 async function install(){
  if(dip){dip.prompt();await dip.userChoice;dip=null;render();return}
  const how=isIOS()?["Dans Safari : touchez <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.",'في سفاري: اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».']
