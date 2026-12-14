@@ -153,6 +153,21 @@ tr[draggable=true]{cursor:grab}
 .cd span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#1B4B8F;color:#fff;border-radius:4px;padding:0 4px}
 .pp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp label:first-child{grid-column:1/-1}.pp label{margin:0}.pp input{width:100%;min-width:0}
 .yg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.yg button{display:grid;gap:3px;text-align:start}
+/* Mode sombre */
+#dk{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;flex:none}
+html.dk{color-scheme:dark;--bg:#0E1626;--card:#162238;--tx:#E6EDF7;--mu:#9DB0C6;--pr:#3A6DBF;--pr2:#2A5596;--bd:#2A3A55;--soft:#1F2E49;--sh:0 1px 2px #0006,0 8px 24px #0004}
+html.dk body,html.dk #ggb,html.dk #ggbl,html.dk .mb,html.dk .tile:not(.on),html.dk input,html.dk select,html.dk textarea{background-color:var(--bg);color:var(--tx)}
+html.dk header,html.dk .card,html.dk .mb,html.dk .fc,html.dk #pb button,html.dk .sc button,html.dk button.tb,html.dk .nb{background:var(--card);color:var(--tx)}
+html.dk a,html.dk h1,html.dk h2,html.dk h3,html.dk h4,html.dk .logo,html.dk #pb button.on,html.dk #ggb .gm button.on,html.dk button.g{color:var(--tx)}
+html.dk .tile .ti,html.dk .fc .pdf{background:color-mix(in srgb,var(--sc,#1B4B8F) 30%,var(--card));color:#fff}
+html.dk .chip,html.dk .kpi span,html.dk .st,html.dk .st.s,html.dk .st.r{background:var(--soft);color:var(--tx)}
+html.dk .kpi b,html.dk .side button:not(.on) span{filter:brightness(1.9)}
+html.dk .ann{background:#2A2418;border-color:#6B5321}
+html.dk .tg .ev.sch{background-color:var(--card)!important;color:var(--tx)}
+html.dk .wk .tc7{background:repeating-linear-gradient(var(--bd) 0 1px,transparent 1px 32px),linear-gradient(transparent 576px,#3A2F18 576px)}
+html.dk .wk div.hr span:nth-child(n+19),html.dk .nx i{background:#3A2F18}
+html.dk #bw{background-color:#fff}
+.pk bdi[dir=ltr]{white-space:nowrap}
 @media print{body{display:none}}
 #ggb #pf{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:88%;overflow:auto;z-index:6;box-shadow:0 -8px 40px #0b254555}#ggb #pf[hidden],#kn[hidden]{display:none}
 #pb{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bd);flex:none}#pb button{border:0;border-radius:0;background:#fff;display:grid;justify-items:center;color:var(--mu);font-size:18px;padding:6px}#pb span{font-size:12px}#pb button.on{color:#0B2545;font-weight:700;box-shadow:inset 0 3px #E0902F}
@@ -180,7 +195,7 @@ button.xm{display:flex;gap:8px;align-items:center;width:100%;margin-top:14px;tex
 </style>
 </head>
 <body>
-<header><div class="logo"><i>∑</i>Maths4all</div><span id="who"></span><span id="nav"></span></header>
+<header><div class="logo"><i>∑</i>Maths4all</div><span id="who"></span><span id="nav"></span><button id="dk" type="button" onclick="toggleDark()" aria-label="Mode sombre / الوضع الليلي">🌙</button></header>
 <main id="app"><div class="load"><i class="sp"></i></div></main>
 <footer class="ft">Pr. AIT SI Abdellah</footer>
 <script>
@@ -209,7 +224,7 @@ async function load(){
 async function go(){await load();render();syncBadge();ensurePush();saveSnap();mcCheck()}
 function render(){
  if(pdf)return;
- $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">⬇ ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
+ $('#nav').innerHTML=(P&&!isT()&&!offlineMode&&P.status==='approved'?`<button class="nb" onclick="openNotifs()" title="Notifications">${ic('bell',16)}${nUnread()?`<em>${nUnread()}</em>`:''}</button><button class="nb" onclick="openMsgs()" title="Messages">${ic('mail',16)}${unreadMsgs()?`<em>${unreadMsgs()}</em>`:''}</button> `:'')+(pushBtn()?`<button onclick="enablePush()" title="Notifications">${ic('phone',16)}</button> `:'')+(canInstall()?`<button onclick="install()">📲 ${lang=='ar'?'تثبيت':'Installer'}</button> `:'')+`<button onclick="setLang()">${lang=='ar'?'FR':'عربية'}</button> `+(isT()?`<button onclick="mode=mode=='teacher'?'student':'teacher';render()">${mode=='teacher'?'Vue élève':'Espace Professeur'}</button> `:'')+(P&&!offlineMode?`<button onclick="openAcc()" title="Mon compte">${ic('user',16)}</button> `:'')+(P?'<button onclick="out()">Déconnexion</button>':'');
  $('#who').textContent=P?(isT()?(lang=='ar'?'الأستاذ':'Professeur'):(P.full_name||'Massar '+P.massar)):'Mathématiques · Lycée';
  $('#app').innerHTML=!P?authView():isT()&&mode=='teacher'?teacherView():studentView();$('#app').classList.toggle('wide',!!(P&&isT()&&mode=='teacher'));applyLang();if(!P&&!reg)setTimeout(focusAuth,0)}
 async function kick(){closeGgb();await sb.auth.signOut();try{await idb.clear('pdf');await idb.clear('snap');offIds=new Set();hasSnap=false}catch(e){}if(pdf){pdf.remove();pdf=null}P=null;files=[];msg='Session ouverte sur un autre appareil. Reconnectez-vous.';await loadLv()}
@@ -474,6 +489,10 @@ function openPlan(){
   q('#trs').onclick=()=>{tm=null;tmSave();tmPaint()};
   if(tm&&tm.end)tmRun();tmPaint();draw();show();
 }
+/* MODE SOMBRE */
+function setDark(on){document.documentElement.classList.toggle('dk',on);const b=document.getElementById('dk');if(b)b.textContent=on?'☀️':'🌙'}
+function toggleDark(){const on=!document.documentElement.classList.contains('dk');setDark(on);try{localStorage.setItem('m4a_dark',on?'1':'')}catch(e){}}
+try{setDark(!!localStorage.getItem('m4a_dark'))}catch(e){}
 /* TABLEAU DE BORD + VISITE GUIDÉE */
 function todayCard(){
   setTimeout(tour,400);
@@ -942,12 +961,14 @@ function exportCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
 let dip=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
-const canInstall=()=>!standalone()&&(!!dip||isIOS());
+const canInstall=()=>!standalone()&&!/; wv\)/.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;render()});
 addEventListener('appinstalled',()=>{dip=null;render()});
 async function install(){
  if(dip){dip.prompt();await dip.userChoice;dip=null;render();return}
- ask("<b>Installer Maths4all</b><br><br>Dans Safari : touchez <b>Partager</b> (carré avec flèche), puis <b>Sur l'écran d'accueil</b>.<br><span class=\"ar\">في سفاري: اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</span>",'OK',null)}
+ const how=isIOS()?["Dans Safari : touchez <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.",'في سفاري: اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».']
+  :["Ouvrez le site dans <b>Chrome</b>, touchez le menu <b>⋮</b>, puis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.",'افتح الموقع في Chrome، اضغط على القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'];
+ ask(`<b>${gt('Installer Maths4all','تثبيت Maths4all')}</b><br><br>${gt(how[0],how[1])}`,'OK',null)}
 
 /* ===== v4 : annonces, notifications, favoris, messages, rapports ===== */
 const annOn=a=>!a.expires_at||new Date(a.expires_at)>new Date();
